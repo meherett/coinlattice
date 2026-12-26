@@ -1,4 +1,4 @@
-include CMakeLists.txt
+include CMakeLists.txt README.md
 include python/build_ffi.py
 recursive-include include *.h
 recursive-include src *.c *.h

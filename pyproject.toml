@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "coinlattice"
 version = "0.1.0a1"
 description = "Post-quantum key generation and signatures (ML-DSA, FIPS 204) on a C core, deterministic from seeds."
+readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE", "vendor/mldsa-native/LICENSE"]
