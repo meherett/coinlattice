@@ -35,3 +35,10 @@ packages = ["coinlattice"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.cibuildwheel]
+# abi3: one CPython 3.9 build per platform works on 3.9 and every newer version
+build = "cp39-*"
+skip = ["*-win32", "*_i686"]
+test-requires = ["pytest"]
+test-command = "pytest {project}/tests -q -p no:cacheprovider"
