@@ -4,5 +4,6 @@ recursive-include include *.h
 recursive-include src *.c *.h
 recursive-include vendor *.c *.h *.inc LICENSE VERSIONS
 recursive-include tests *.c *.py *.json
+recursive-include examples *.py
 prune tests/vectors/acvp
 prune x
