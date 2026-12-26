@@ -1,0 +1,31 @@
+# Build output
+build/
+dist/
+*.egg-info/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Compiled extensions and objects
+*.so
+*.pyd
+*.o
+
+# cffi-generated C source (rebuilt by python/build_ffi.py)
+python/coinlattice/_coinlattice.c
+
+# Test caches
+.pytest_cache/
+
+# Full NIST ACVP vectors (downloaded on demand by tests/fetch_acvp.py)
+tests/vectors/acvp/
+
+# Virtual environments
+.venv/
+
+# IDE settings
+.idea/
+
+# Experiments and backups (algorithms not released yet)
+x/
