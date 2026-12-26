@@ -1,0 +1,25 @@
+# Changelog
+
+## Unreleased
+
+**Enhancements:**
+
+- Add: Tests on Linux, macOS and Windows with Python 3.9, 3.12 and 3.14, plus the C library self-test. [@meherett](https://github.com/meherett)
+- Add: Wheels built with cibuildwheel for Linux (x86_64, aarch64; manylinux and musllinux), Windows (x64, ARM64) and macOS (x86_64, arm64), published to PyPI through Trusted Publishing on a `v*` tag. [@meherett](https://github.com/meherett)
+
+## [v0.1.0a1](https://github.com/meherett/coinlattice/tree/v0.1.0a1) (2026-12-27)
+
+[Full Changelog](https://github.com/meherett/coinlattice/commits/v0.1.0a1)
+
+First alpha release: post-quantum key generation and signatures on a C core, with a Python package on top. This release covers ML-DSA; more NIST post-quantum algorithms will follow, one per release.
+
+**New Additions:**
+
+- Add: ML-DSA (FIPS 204) key generation, signing and verification for `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87`, on [mldsa-native](https://github.com/pq-code-package/mldsa-native) (PQ Code Package). [@meherett](https://github.com/meherett)
+- Add: Deterministic key pairs from a 32-byte seed (`xi`): the same seed gives the same keys on every platform. [@meherett](https://github.com/meherett)
+- Add: Pure signing with an optional context string (up to 255 bytes), hedged by default or deterministic with `deterministic=True`. [@meherett](https://github.com/meherett)
+- Add: C library (`include/coinlattice.h`) with a CMake build (static and shared) and a C self-test. [@meherett](https://github.com/meherett)
+- Add: Python package with cffi bindings: `coinlattice.ML_DSA_65`, `get_signature()`, `keypair()`, `sign()`, `verify()`. [@meherett](https://github.com/meherett)
+- Add: NIST ACVP known-answer tests (bundled subset, plus the full set via `tests/fetch_acvp.py`) and API tests. [@meherett](https://github.com/meherett)
+- Add: Examples `ml_dsa.py`, `context.py` and `algorithms.py`. [@meherett](https://github.com/meherett)
+- Add: abi3 wheels: one wheel per platform works on Python 3.9 and every newer version. This release ships a Windows (x64) wheel; other platforms install from the source package, which needs a C compiler. [@meherett](https://github.com/meherett)
