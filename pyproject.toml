@@ -7,7 +7,7 @@ name = "coinlattice"
 version = "0.1.0a1"
 description = "Post-quantum key generation and signatures (ML-DSA, FIPS 204) on a C core, deterministic from seeds."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE", "vendor/mldsa-native/LICENSE"]
 authors = [{name = "Meheret Tesfaye Batu"}]
@@ -18,6 +18,12 @@ classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: C",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Security :: Cryptography",
 ]
 
@@ -37,8 +43,8 @@ packages = ["coinlattice"]
 testpaths = ["tests"]
 
 [tool.cibuildwheel]
-# abi3: one CPython 3.9 build per platform works on 3.9 and every newer version
-build = "cp39-*"
+# abi3: one CPython 3.10 build per platform works on 3.10 and every newer version
+build = "cp310-*"
 skip = ["*-win32", "*_i686"]
 test-requires = ["pytest"]
 test-command = "pytest {project}/tests -q -p no:cacheprovider"

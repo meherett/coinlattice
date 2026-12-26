@@ -1,7 +1,7 @@
-# This workflow tests coinlattice: the Python package on several Python
-# versions and operating systems, and the C library on its own.
+# This workflow builds and tests coinlattice: the Python package on several
+# Python versions and operating systems, and the C library on its own.
 
-name: Tests
+name: Build
 
 on:
   push:
@@ -22,9 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # ubuntu-24.04: newer Ubuntu images no longer provide Python 3.9
-        os: [ubuntu-24.04, macos-latest, windows-latest]
-        python-version: ['3.9', '3.12', '3.14']
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}

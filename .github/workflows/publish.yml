@@ -1,4 +1,4 @@
-# This workflow publishes tagged coinlattice releases to PyPI and GitHub, after all tests (tests.yml) pass.
+# This workflow publishes tagged coinlattice releases to PyPI and GitHub, after the build and all tests (build.yml) pass.
 # It builds one abi3 wheel per platform with cibuildwheel, plus the source distribution, and publishes
 # them through Trusted Publishing, so no API token is stored anywhere.
 
@@ -16,12 +16,12 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    uses: ./.github/workflows/tests.yml
+  build:
+    uses: ./.github/workflows/build.yml
     secrets: inherit
 
   wheels:
-    # One abi3 wheel per platform covers Python 3.9 and every newer version.
+    # One abi3 wheel per platform covers Python 3.10 and every newer version.
     name: Wheels (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -64,7 +64,7 @@ jobs:
         path: dist/*.tar.gz
 
   publish:
-    needs: [tests, wheels, sdist]
+    needs: [build, wheels, sdist]
     runs-on: ubuntu-latest
     environment:
       name: pypi

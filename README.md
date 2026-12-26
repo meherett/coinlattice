@@ -1,5 +1,10 @@
 # coinlattice
 
+[![Build Status](https://img.shields.io/github/actions/workflow/status/meherett/coinlattice/build.yml)](https://github.com/meherett/coinlattice/actions/workflows/build.yml)
+[![PyPI Version](https://img.shields.io/pypi/v/coinlattice.svg?color=blue)](https://pypi.org/project/coinlattice)
+[![PyPI License](https://img.shields.io/pypi/l/coinlattice?color=black)](https://pypi.org/project/coinlattice)
+[![PyPI Python Version](https://img.shields.io/pypi/pyversions/coinlattice.svg)](https://pypi.org/project/coinlattice)
+
 Post-quantum key generation and signatures on a C core, with a Python
 package on top.
 

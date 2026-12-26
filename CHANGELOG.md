@@ -4,7 +4,8 @@
 
 **Enhancements:**
 
-- Add: Tests on Linux, macOS and Windows with Python 3.9, 3.12 and 3.14, plus the C library self-test. [@meherett](https://github.com/meherett)
+- Change: minimum Python version from 3.9 into 3.10; abi3 wheels are now built for Python 3.10 and every newer version. [@meherett](https://github.com/meherett)
+- Add: Tests on Linux, macOS and Windows with Python 3.10, 3.11, 3.12, 3.13 and 3.14, plus the C library self-test. [@meherett](https://github.com/meherett)
 - Add: Wheels built with cibuildwheel for Linux (x86_64, aarch64; manylinux and musllinux), Windows (x64, ARM64) and macOS (x86_64, arm64), published to PyPI through Trusted Publishing on a `v*` tag. [@meherett](https://github.com/meherett)
 
 ## [v0.1.0a1](https://github.com/meherett/coinlattice/tree/v0.1.0a1) (2026-12-27)
