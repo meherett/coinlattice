@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## [v0.1.0b1](https://github.com/meherett/coinlattice/tree/v0.1.0b1) (2026-12-27)
+
+[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0a1...v0.1.0b1)
+
+First beta release: prebuilt wheels for Linux, macOS and Windows, and Python 3.10 or newer.
 
 **Enhancements:**
 

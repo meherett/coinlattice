@@ -18,7 +18,7 @@ time.
 Everything is deterministic at the C level: seeds and randomness are passed
 in by the caller, so the same seed gives the same key pair on every platform.
 
-> **Status: 0.1.0a1, alpha.** Not audited. See [Security](#security) before
+> **Status: 0.1.0b1, beta.** Not audited. See [Security](#security) before
 > using it for anything that matters.
 
 ## Python

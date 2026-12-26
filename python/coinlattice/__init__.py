@@ -26,7 +26,7 @@ from ._api import (
     version,
 )
 
-__version__ = "0.1.0a1"
+__version__ = "0.1.0b1"
 
 __all__ = [
     "SIGNATURES",
