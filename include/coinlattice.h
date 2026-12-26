@@ -1,0 +1,118 @@
+/*
+ * coinlattice - post-quantum key generation and signatures.
+ *
+ * One small C API over the NIST post-quantum signature standard:
+ *   - ML-DSA (FIPS 204): ML-DSA-44, ML-DSA-65, ML-DSA-87
+ *
+ * Every function is deterministic: all randomness is passed in by the
+ * caller. The library never calls an operating system random source, so the
+ * same inputs give the same bytes on every platform.
+ *
+ * All functions return COINLATTICE_OK (0) on success and a negative COINLATTICE_ERR_* code
+ * on failure, unless stated otherwise.
+ */
+#ifndef COINLATTICE_H
+#define COINLATTICE_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined(COINLATTICE_STATIC)
+#define COINLATTICE_API
+#elif defined(_WIN32)
+#if defined(COINLATTICE_BUILD)
+#define COINLATTICE_API __declspec(dllexport)
+#else
+#define COINLATTICE_API __declspec(dllimport)
+#endif
+#elif defined(__GNUC__)
+#define COINLATTICE_API __attribute__((visibility("default")))
+#else
+#define COINLATTICE_API
+#endif
+
+#define COINLATTICE_VERSION_MAJOR 0
+#define COINLATTICE_VERSION_MINOR 1
+#define COINLATTICE_VERSION_PATCH 0
+#define COINLATTICE_VERSION "0.1.0a1"
+
+/* Return codes */
+#define COINLATTICE_OK 0
+#define COINLATTICE_ERR_FAIL (-1)              /* internal failure */
+#define COINLATTICE_ERR_INVALID_ALG (-2)       /* unknown algorithm identifier */
+#define COINLATTICE_ERR_INVALID_ARG (-3)       /* bad pointer or length */
+#define COINLATTICE_ERR_INVALID_KEY (-4)       /* malformed public or secret key */
+#define COINLATTICE_ERR_INVALID_SIGNATURE (-5) /* signature did not verify */
+
+/* Signature algorithms */
+typedef enum {
+  COINLATTICE_ML_DSA_44 = 1,
+  COINLATTICE_ML_DSA_65 = 2,
+  COINLATTICE_ML_DSA_87 = 3
+} coinlattice_sig_alg;
+
+#define COINLATTICE_SIG_MAX_CONTEXT_BYTES 255
+
+/* Largest sizes over all algorithms, for callers that want fixed buffers. */
+#define COINLATTICE_SIG_MAX_PUBLIC_KEY_BYTES 2592
+#define COINLATTICE_SIG_MAX_SECRET_KEY_BYTES 4896
+#define COINLATTICE_SIG_MAX_SIGNATURE_BYTES 4627
+#define COINLATTICE_SIG_MAX_SEED_BYTES 32
+#define COINLATTICE_SIG_MAX_RANDOM_BYTES 32
+
+/* Library version string, e.g. "0.1.0". */
+COINLATTICE_API const char *coinlattice_version(void);
+
+/* Standard name ("ML-DSA-65"), or NULL. */
+COINLATTICE_API const char *coinlattice_sig_name(int alg);
+
+/* Sizes in bytes; 0 for an unknown algorithm. */
+COINLATTICE_API size_t coinlattice_sig_public_key_bytes(int alg);
+COINLATTICE_API size_t coinlattice_sig_secret_key_bytes(int alg);
+COINLATTICE_API size_t coinlattice_sig_signature_bytes(int alg);
+
+/* Key generation seed size: 32 bytes (xi) for ML-DSA; 0 if unknown. */
+COINLATTICE_API size_t coinlattice_sig_seed_bytes(int alg);
+
+/* Signing randomness size: 32 bytes (rnd) for ML-DSA; 0 if unknown. */
+COINLATTICE_API size_t coinlattice_sig_random_bytes(int alg);
+
+/*
+ * ML-DSA.KeyGen_internal(xi).
+ * seed must be coinlattice_sig_seed_bytes(alg) long.
+ */
+COINLATTICE_API int coinlattice_sig_keypair(int alg, uint8_t *pk, uint8_t *sk,
+                            const uint8_t *seed);
+
+/*
+ * Pure (non pre-hash) signature over msg with an optional context string of
+ * at most 255 bytes, as in ML-DSA.Sign.
+ *
+ * rnd points to coinlattice_sig_random_bytes(alg) random bytes for the hedged
+ * (recommended) variant. Passing NULL selects the deterministic variant.
+ *
+ * sig must have room for coinlattice_sig_signature_bytes(alg) bytes; signatures have
+ * a fixed length.
+ */
+COINLATTICE_API int coinlattice_sig_sign(int alg, uint8_t *sig, const uint8_t *msg,
+                         size_t msg_len, const uint8_t *ctx, size_t ctx_len,
+                         const uint8_t *sk, const uint8_t *rnd);
+
+/*
+ * Verify a pure signature. Returns COINLATTICE_OK if the signature is valid and
+ * COINLATTICE_ERR_INVALID_SIGNATURE otherwise.
+ */
+COINLATTICE_API int coinlattice_sig_verify(int alg, const uint8_t *sig, size_t sig_len,
+                           const uint8_t *msg, size_t msg_len,
+                           const uint8_t *ctx, size_t ctx_len,
+                           const uint8_t *pk);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* COINLATTICE_H */
