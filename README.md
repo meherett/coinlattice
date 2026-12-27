@@ -2,18 +2,21 @@
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/meherett/coinlattice/build.yml)](https://github.com/meherett/coinlattice/actions/workflows/build.yml)
 [![PyPI Version](https://img.shields.io/pypi/v/coinlattice.svg?color=blue)](https://pypi.org/project/coinlattice)
+[![Documentation Status](https://readthedocs.org/projects/coinlattice/badge/?version=latest)](https://coinlattice.readthedocs.io)
 [![PyPI License](https://img.shields.io/pypi/l/coinlattice?color=black)](https://pypi.org/project/coinlattice)
 [![PyPI Python Version](https://img.shields.io/pypi/pyversions/coinlattice.svg)](https://pypi.org/project/coinlattice)
 
 Post-quantum key generation, signatures and key encapsulation on a C core,
 with a Python package on top.
 
+> coinlattice is inspired by [coincurve](https://github.com/ofek/coincurve), the
+> fast Python library for secp256k1: coincurve covers elliptic curves,
+> coinlattice covers lattices, the maths behind the NIST post-quantum standards.
+
 | Standard | Algorithm | Parameter sets |
 |----------|-----------|----------------|
 | FIPS 203 | ML-KEM    | ML-KEM-512, ML-KEM-768, ML-KEM-1024 |
 | FIPS 204 | ML-DSA    | ML-DSA-44, ML-DSA-65, ML-DSA-87 |
-
-More NIST post-quantum algorithms will be added.
 
 Everything is deterministic at the C level: seeds and randomness are passed
 in by the caller, so the same seed gives the same key pair on every platform.
@@ -67,6 +70,8 @@ unrelated secret instead.
 `sign()` uses the hedged variant by default (fresh randomness per signature).
 Pass `deterministic=True` for the deterministic variant.
 
+Explore more [Examples](https://github.com/meherett/coinlattice/tree/master/examples)
+
 ## C
 
 ```console
@@ -102,29 +107,25 @@ coinlattice_kem_decaps(COINLATTICE_ML_KEM_768, ss, ct, dk);
 The library exports only `coinlattice_*` symbols and never calls an operating system
 random source.
 
-## Examples
-
-Runnable scripts in [`examples/`](examples):
-
-| Example | What it shows |
-|---|---|
-| [`ml_dsa.py`](examples/ml_dsa.py) | ML-DSA-65 key pair from a seed, hedged and deterministic signing, verifying |
-| [`ml_kem.py`](examples/ml_kem.py) | ML-KEM-768 key pair from a seed, encapsulation and decapsulation of a shared secret |
-| [`context.py`](examples/context.py) | context strings binding a signature to one use |
-| [`algorithms.py`](examples/algorithms.py) | every parameter set with its seed, key, signature and ciphertext sizes |
-
-```sh
-python examples/ml_dsa.py
-```
-
 ## Tests
 
 ```console
-pip install ".[tests]"
-pytest                       # bundled NIST vectors + API tests
+pip install -e .[tests]
+pytest                       # bundled NIST vectors and API tests
 python tests/fetch_acvp.py   # optional: download the full NIST ACVP set (~16 MB)
 pytest tests/test_acvp.py    # the official ML-KEM and ML-DSA test cases
 ```
+
+What is tested:
+
+- **NIST ACVP**: every official test case that maps onto the coinlattice API: ML-KEM key generation, encapsulation,
+  decapsulation and key checks; ML-DSA key generation, signing (deterministic and hedged) and verification.
+- **Known-answer vectors** bundled in `tests/vectors/kat.json`, so the tests run offline.
+- **API tests**: deterministic key pairs, round trips, implicit rejection, context strings and input checks for every
+  parameter set.
+- **C self-test** (`ctest`) for every parameter set.
+
+The results were also cross-checked against [pyca/cryptography](https://cryptography.io).
 
 ## How it is built
 
@@ -145,8 +146,6 @@ plain C99 everywhere, at some cost in speed.
 - Secret keys are returned as Python `bytes`, which cannot be wiped from
   memory.
 
-## Licences
+## License
 
-coinlattice is released under the [MIT licence](LICENSE). The vendored code
-keeps its own licence: see `vendor/mlkem-native/LICENSE` and
-`vendor/mldsa-native/LICENSE`.
+Distributed under the [MIT](https://github.com/meherett/coinlattice/blob/master/LICENSE) license. See LICENSE for more information.
