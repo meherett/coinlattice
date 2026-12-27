@@ -1,5 +1,7 @@
 # Build output
 build/
+docs/_build/
+docs/changelog.rst
 dist/
 *.egg-info/
 

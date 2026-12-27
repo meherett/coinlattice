@@ -1,0 +1,15 @@
+table.docutils {
+    margin-left: 5px;
+    margin-right: auto;
+}
+
+blockquote.epigraph {
+    background: #EEE;
+    margin: 20px 0;
+    padding: 10px 20px;
+    border-radius: 3px;
+}
+
+blockquote.epigraph p {
+    margin: 0;
+}
