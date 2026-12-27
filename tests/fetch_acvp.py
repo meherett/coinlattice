@@ -1,6 +1,6 @@
 """Download the NIST ACVP test vectors used by tests/test_acvp.py.
 
-The files are large (about 14 MB in total), so they are fetched on demand
+The files are large (about 25 MB in total), so they are fetched on demand
 into tests/vectors/acvp/ rather than stored in the repository.
 
     python tests/fetch_acvp.py
@@ -14,6 +14,8 @@ import urllib.request
 ACVP_VERSION = "v1.1.0.40"
 BASE = "https://raw.githubusercontent.com/usnistgov/ACVP-Server/%s/gen-val/json-files" % ACVP_VERSION
 NAMES = [
+    "ML-KEM-keyGen-FIPS203",
+    "ML-KEM-encapDecap-FIPS203",
     "ML-DSA-keyGen-FIPS204",
     "ML-DSA-sigGen-FIPS204",
     "ML-DSA-sigVer-FIPS204",

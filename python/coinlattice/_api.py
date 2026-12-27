@@ -1,7 +1,7 @@
 """Python API over the coinlattice C library."""
 
 import secrets
-from typing import Dict, NamedTuple, Optional
+from typing import Dict, NamedTuple, Optional, Tuple
 
 from ._coinlattice import ffi, lib
 
@@ -15,6 +15,9 @@ _ERRORS = {
     -5: "invalid signature",
 }
 
+KEM_SEED_BYTES = 64
+KEM_COINS_BYTES = 32
+SHARED_SECRET_BYTES = 32
 MAX_CONTEXT_BYTES = 255
 
 
@@ -48,6 +51,59 @@ def _bytes(value, name: str, length: Optional[int] = None) -> bytes:
 def version() -> str:
     """Version of the underlying C library."""
     return ffi.string(lib.coinlattice_version()).decode()
+
+
+class KEM:
+    """A key encapsulation mechanism (one ML-KEM parameter set)."""
+
+    def __init__(self, alg: int):
+        name = lib.coinlattice_kem_name(alg)
+        if name == ffi.NULL:
+            raise ValueError("unknown KEM algorithm %r" % (alg,))
+        self._alg = alg
+        self.name = ffi.string(name).decode()
+        self.public_key_bytes = lib.coinlattice_kem_public_key_bytes(alg)
+        self.secret_key_bytes = lib.coinlattice_kem_secret_key_bytes(alg)
+        self.ciphertext_bytes = lib.coinlattice_kem_ciphertext_bytes(alg)
+        self.seed_bytes = KEM_SEED_BYTES
+        self.shared_secret_bytes = SHARED_SECRET_BYTES
+
+    def __repr__(self) -> str:
+        return "<coinlattice.KEM %s>" % self.name
+
+    def keypair(self, seed: Optional[bytes] = None) -> KeyPair:
+        """Generate a key pair.
+
+        ``seed`` is the 64-byte value ``d || z`` of FIPS 203. The same seed
+        always gives the same key pair. Without a seed, one is drawn from the
+        operating system's secure random source.
+        """
+        seed = secrets.token_bytes(KEM_SEED_BYTES) if seed is None else _bytes(seed, "seed", KEM_SEED_BYTES)
+        pk = ffi.new("uint8_t[]", self.public_key_bytes)
+        sk = ffi.new("uint8_t[]", self.secret_key_bytes)
+        _check(lib.coinlattice_kem_keypair(self._alg, pk, sk, seed))
+        return KeyPair(bytes(ffi.buffer(pk)), bytes(ffi.buffer(sk)))
+
+    def encaps(self, public_key: bytes, coins: Optional[bytes] = None) -> Tuple[bytes, bytes]:
+        """Encapsulate to ``public_key``. Returns ``(ciphertext, shared_secret)``.
+
+        ``coins`` (32 bytes) fixes the encapsulation randomness and exists for
+        test vectors; leave it out in normal use.
+        """
+        public_key = _bytes(public_key, "public_key", self.public_key_bytes)
+        coins = secrets.token_bytes(KEM_COINS_BYTES) if coins is None else _bytes(coins, "coins", KEM_COINS_BYTES)
+        ct = ffi.new("uint8_t[]", self.ciphertext_bytes)
+        ss = ffi.new("uint8_t[]", SHARED_SECRET_BYTES)
+        _check(lib.coinlattice_kem_encaps(self._alg, ct, ss, public_key, coins))
+        return bytes(ffi.buffer(ct)), bytes(ffi.buffer(ss))
+
+    def decaps(self, secret_key: bytes, ciphertext: bytes) -> bytes:
+        """Recover the shared secret from ``ciphertext``."""
+        secret_key = _bytes(secret_key, "secret_key", self.secret_key_bytes)
+        ciphertext = _bytes(ciphertext, "ciphertext", self.ciphertext_bytes)
+        ss = ffi.new("uint8_t[]", SHARED_SECRET_BYTES)
+        _check(lib.coinlattice_kem_decaps(self._alg, ss, ciphertext, secret_key))
+        return bytes(ffi.buffer(ss))
 
 
 class Signature:
@@ -130,11 +186,25 @@ class Signature:
         raise CoinLatticeError(code)
 
 
+ML_KEM_512 = KEM(1)
+ML_KEM_768 = KEM(2)
+ML_KEM_1024 = KEM(3)
+
 ML_DSA_44 = Signature(1)
 ML_DSA_65 = Signature(2)
 ML_DSA_87 = Signature(3)
 
+KEMS: Dict[str, KEM] = {k.name: k for k in (ML_KEM_512, ML_KEM_768, ML_KEM_1024)}
+
 SIGNATURES: Dict[str, Signature] = {s.name: s for s in (ML_DSA_44, ML_DSA_65, ML_DSA_87)}
+
+
+def get_kem(name: str) -> KEM:
+    """Look up a KEM by its standard name, e.g. ``"ML-KEM-768"``."""
+    try:
+        return KEMS[name]
+    except KeyError:
+        raise ValueError("unknown KEM %r; choose from %s" % (name, ", ".join(KEMS))) from None
 
 
 def get_signature(name: str) -> Signature:

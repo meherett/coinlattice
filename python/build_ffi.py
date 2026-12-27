@@ -12,6 +12,16 @@ ffi.cdef(
     """
     const char *coinlattice_version(void);
 
+    const char *coinlattice_kem_name(int alg);
+    size_t coinlattice_kem_public_key_bytes(int alg);
+    size_t coinlattice_kem_secret_key_bytes(int alg);
+    size_t coinlattice_kem_ciphertext_bytes(int alg);
+    int coinlattice_kem_keypair(int alg, uint8_t *pk, uint8_t *sk, const uint8_t *seed);
+    int coinlattice_kem_encaps(int alg, uint8_t *ct, uint8_t *ss, const uint8_t *pk,
+                       const uint8_t *coins);
+    int coinlattice_kem_decaps(int alg, uint8_t *ss, const uint8_t *ct,
+                       const uint8_t *sk);
+
     const char *coinlattice_sig_name(int alg);
     size_t coinlattice_sig_public_key_bytes(int alg);
     size_t coinlattice_sig_secret_key_bytes(int alg);
@@ -31,12 +41,14 @@ ffi.cdef(
 # Paths are relative to the project root, where setup.py runs.
 SOURCES = [
     "src/coinlattice.c",
+    "src/coinlattice_mlkem.c",
     "src/coinlattice_mldsa.c",
 ]
 
 INCLUDE_DIRS = [
     "include",
     "src",
+    "vendor/mlkem-native/mlkem",
     "vendor/mldsa-native/mldsa",
 ]
 

@@ -1,9 +1,9 @@
 """Full NIST ACVP known-answer tests.
 
 Skipped unless the vectors have been downloaded with tests/fetch_acvp.py.
-Covers every ACVP case that maps onto the coinlattice API: ML-DSA key
-generation, and the external "pure" signature interface (deterministic and
-hedged).
+Covers every ACVP case that maps onto the coinlattice API: key generation,
+ML-KEM encapsulation/decapsulation and key checks, and the external "pure"
+signature interface (deterministic and hedged) for ML-DSA.
 Pre-hash and internal-interface cases are outside the API and are not run.
 """
 
@@ -31,6 +31,53 @@ def h(value):
 
 def pure_external(group):
     return group.get("signatureInterface") == "external" and group.get("preHash") == "pure"
+
+
+def test_mlkem_keygen():
+    count = 0
+    for group in load("ML-KEM-keyGen-FIPS203"):
+        kem = coinlattice.get_kem(group["parameterSet"])
+        for t in group["tests"]:
+            keys = kem.keypair(h(t["d"]) + h(t["z"]))
+            assert keys.public_key == h(t["ek"]) and keys.secret_key == h(t["dk"])
+            count += 1
+    assert count > 0
+
+
+def test_mlkem_encap_decap():
+    counts = {}
+    for group in load("ML-KEM-encapDecap-FIPS203"):
+        kem = coinlattice.get_kem(group["parameterSet"])
+        function = group["function"]
+        for t in group["tests"]:
+            if function == "encapsulation":
+                ct, ss = kem.encaps(h(t["ek"]), h(t["m"]))
+                assert ct == h(t["c"]) and ss == h(t["k"])
+            elif function == "decapsulation":
+                assert kem.decaps(h(t["dk"]), h(t["c"])) == h(t["k"])
+            elif function == "encapsulationKeyCheck":
+                try:
+                    kem.encaps(h(t["ek"]), bytes(32))
+                    ok = True
+                except (coinlattice.CoinLatticeError, ValueError):
+                    ok = False
+                assert ok == t["testPassed"]
+            elif function == "decapsulationKeyCheck":
+                try:
+                    kem.decaps(h(t["dk"]), bytes(kem.ciphertext_bytes))
+                    ok = True
+                except (coinlattice.CoinLatticeError, ValueError):
+                    ok = False
+                assert ok == t["testPassed"]
+            else:
+                raise AssertionError("unexpected function %r" % function)
+            counts[function] = counts.get(function, 0) + 1
+    assert set(counts) == {
+        "encapsulation",
+        "decapsulation",
+        "encapsulationKeyCheck",
+        "decapsulationKeyCheck",
+    }
 
 
 def test_mldsa_keygen():

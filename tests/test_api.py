@@ -11,10 +11,47 @@ def test_version():
 
 
 def test_registry():
+    assert list(coinlattice.KEMS) == ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
     assert list(coinlattice.SIGNATURES) == ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"]
+    assert coinlattice.get_kem("ML-KEM-768") is coinlattice.ML_KEM_768
     assert coinlattice.get_signature("ML-DSA-65") is coinlattice.ML_DSA_65
     with pytest.raises(ValueError):
+        coinlattice.get_kem("ML-KEM-42")
+    with pytest.raises(ValueError):
         coinlattice.get_signature("nope")
+
+
+@pytest.mark.parametrize("kem", coinlattice.KEMS.values(), ids=lambda k: k.name)
+def test_kem_round_trip(kem):
+    seed = bytes(range(64))
+    keys = kem.keypair(seed)
+    assert keys == kem.keypair(seed)
+    assert len(keys.public_key) == kem.public_key_bytes
+    assert len(keys.secret_key) == kem.secret_key_bytes
+    assert kem.keypair() != kem.keypair()
+
+    ciphertext, secret = kem.encaps(keys.public_key)
+    assert len(ciphertext) == kem.ciphertext_bytes and len(secret) == 32
+    assert kem.decaps(keys.secret_key, ciphertext) == secret
+    assert kem.encaps(keys.public_key)[0] != ciphertext
+
+    tampered = bytes([ciphertext[0] ^ 1]) + ciphertext[1:]
+    assert kem.decaps(keys.secret_key, tampered) != secret
+
+
+@pytest.mark.parametrize("kem", coinlattice.KEMS.values(), ids=lambda k: k.name)
+def test_kem_input_checks(kem):
+    keys = kem.keypair()
+    with pytest.raises(ValueError):
+        kem.keypair(bytes(63))
+    with pytest.raises(TypeError):
+        kem.keypair("not bytes")
+    with pytest.raises(ValueError):
+        kem.encaps(keys.public_key[:-1])
+    with pytest.raises(ValueError):
+        kem.decaps(keys.secret_key, bytes(3))
+    with pytest.raises(coinlattice.CoinLatticeError):
+        kem.encaps(b"\xff" * kem.public_key_bytes)
 
 
 @pytest.mark.parametrize("sig", coinlattice.SIGNATURES.values(), ids=lambda s: s.name)
