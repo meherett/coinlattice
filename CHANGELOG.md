@@ -13,9 +13,19 @@ Adds ML-KEM (FIPS 203), the second NIST post-quantum algorithm: key encapsulatio
 
 ## [v0.1.0](https://github.com/meherett/coinlattice/tree/v0.1.0) (2026-12-27)
 
-[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0a1...v0.1.0)
+[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0b1...v0.1.0)
 
-First stable release of ML-DSA (FIPS 204): prebuilt wheels for Linux, macOS and Windows, and Python 3.10 or newer.
+First stable release of ML-DSA (FIPS 204): the same code as v0.1.0b1, marked as production/stable.
+
+**Enhancements:**
+
+- Change: development status from Beta into Production/Stable; the README installs with plain `pip install coinlattice` and drops the beta note. [@meherett](https://github.com/meherett)
+
+## [v0.1.0b1](https://github.com/meherett/coinlattice/tree/v0.1.0b1) (2026-12-27)
+
+[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0a1...v0.1.0b1)
+
+First beta release: prebuilt wheels for Linux, macOS and Windows, and Python 3.10 or newer.
 
 **Enhancements:**
 
