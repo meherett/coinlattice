@@ -1,10 +1,10 @@
 # Changelog
 
-## [v0.1.0b1](https://github.com/meherett/coinlattice/tree/v0.1.0b1) (2026-12-27)
+## [v0.1.0](https://github.com/meherett/coinlattice/tree/v0.1.0) (2026-12-27)
 
-[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0a1...v0.1.0b1)
+[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0a1...v0.1.0)
 
-First beta release: prebuilt wheels for Linux, macOS and Windows, and Python 3.10 or newer.
+First stable release of ML-DSA (FIPS 204): prebuilt wheels for Linux, macOS and Windows, and Python 3.10 or newer.
 
 **Enhancements:**
 

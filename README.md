@@ -21,7 +21,7 @@ in by the caller, so the same seed gives the same key pair on every platform.
 ## Python
 
 ```console
-pip install --pre coinlattice
+pip install coinlattice
 ```
 
 ```python
