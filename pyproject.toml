@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "coinlattice"
 version = "0.1.0"
-description = "Post-quantum key generation and signatures (ML-DSA, FIPS 204) on a C core, deterministic from seeds."
+description = "Post-quantum key generation, signatures and key encapsulation (ML-KEM, FIPS 203; ML-DSA, FIPS 204) on a C core, deterministic from seeds."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE", "vendor/mldsa-native/LICENSE"]
+license-files = ["LICENSE", "vendor/mlkem-native/LICENSE", "vendor/mldsa-native/LICENSE"]
 authors = [{name = "Meheret Tesfaye Batu"}]
 dependencies = ["cffi>=1.16"]
-keywords = ["post-quantum", "cryptography", "ML-DSA", "Dilithium", "FIPS 204", "signatures", "lattice"]
+keywords = ["post-quantum", "cryptography", "ML-KEM", "Kyber", "FIPS 203", "key encapsulation", "ML-DSA", "Dilithium", "FIPS 204", "signatures", "lattice"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",

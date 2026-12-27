@@ -5,15 +5,15 @@
 [![PyPI License](https://img.shields.io/pypi/l/coinlattice?color=black)](https://pypi.org/project/coinlattice)
 [![PyPI Python Version](https://img.shields.io/pypi/pyversions/coinlattice.svg)](https://pypi.org/project/coinlattice)
 
-Post-quantum key generation and signatures on a C core, with a Python
-package on top.
+Post-quantum key generation, signatures and key encapsulation on a C core,
+with a Python package on top.
 
 | Standard | Algorithm | Parameter sets |
 |----------|-----------|----------------|
+| FIPS 203 | ML-KEM    | ML-KEM-512, ML-KEM-768, ML-KEM-1024 |
 | FIPS 204 | ML-DSA    | ML-DSA-44, ML-DSA-65, ML-DSA-87 |
 
-More NIST post-quantum algorithms will follow in later releases, one at a
-time.
+More NIST post-quantum algorithms will be added.
 
 Everything is deterministic at the C level: seeds and randomness are passed
 in by the caller, so the same seed gives the same key pair on every platform.
@@ -32,12 +32,31 @@ keys = sig.keypair(seed=bytes(32))         # same seed -> same key pair
 signature = sig.sign(keys.secret_key, b"message", context=b"")
 assert sig.verify(keys.public_key, b"message", signature)
 
+kem = coinlattice.ML_KEM_768
+keys = kem.keypair(seed=bytes(64))         # same seed -> same key pair
+ciphertext, secret = kem.encaps(keys.public_key)
+assert kem.decaps(keys.secret_key, ciphertext) == secret
+
 # Look up by standard name
 coinlattice.get_signature("ML-DSA-87")
-list(coinlattice.SIGNATURES)
+coinlattice.get_kem("ML-KEM-1024")
+list(coinlattice.KEMS), list(coinlattice.SIGNATURES)
 ```
 
-The seed is the 32-byte `xi` of FIPS 204 (`sig.seed_bytes`).
+| Algorithm | Seed | Meaning |
+|-----------|------|---------|
+| ML-KEM    | 64 bytes | `d \|\| z` of FIPS 203 (`kem.seed_bytes`) |
+| ML-DSA    | 32 bytes | `xi` of FIPS 204 (`sig.seed_bytes`) |
+
+| Parameter set | Security level | Public key | Secret key | Ciphertext |
+|---------------|----------------|------------|------------|------------|
+| ML-KEM-512    | 1 | 800 bytes   | 1,632 bytes | 768 bytes   |
+| ML-KEM-768    | 3 | 1,184 bytes | 2,400 bytes | 1,088 bytes |
+| ML-KEM-1024   | 5 | 1,568 bytes | 3,168 bytes | 1,568 bytes |
+
+The shared secret is always 32 bytes. `decaps()` never fails on a tampered
+ciphertext: as FIPS 203 requires (implicit rejection), it returns a different,
+unrelated secret instead.
 
 | Parameter set | Security level | Public key | Secret key | Signature |
 |---------------|----------------|------------|------------|-----------|
@@ -70,6 +89,14 @@ coinlattice_sig_keypair(COINLATTICE_ML_DSA_65, pk, sk, seed);
 coinlattice_sig_sign(COINLATTICE_ML_DSA_65, sig, msg, msg_len, NULL, 0, sk, rnd);
 coinlattice_sig_verify(COINLATTICE_ML_DSA_65, sig, coinlattice_sig_signature_bytes(COINLATTICE_ML_DSA_65),
                msg, msg_len, NULL, 0, pk);
+
+uint8_t ek[COINLATTICE_KEM_MAX_PUBLIC_KEY_BYTES], dk[COINLATTICE_KEM_MAX_SECRET_KEY_BYTES];
+uint8_t ct[COINLATTICE_KEM_MAX_CIPHERTEXT_BYTES], ss[COINLATTICE_KEM_SHARED_SECRET_BYTES];
+uint8_t kem_seed[COINLATTICE_KEM_SEED_BYTES] = {0};
+
+coinlattice_kem_keypair(COINLATTICE_ML_KEM_768, ek, dk, kem_seed);
+coinlattice_kem_encaps(COINLATTICE_ML_KEM_768, ct, ss, ek, coins);
+coinlattice_kem_decaps(COINLATTICE_ML_KEM_768, ss, ct, dk);
 ```
 
 The library exports only `coinlattice_*` symbols and never calls an operating system
@@ -82,8 +109,9 @@ Runnable scripts in [`examples/`](examples):
 | Example | What it shows |
 |---|---|
 | [`ml_dsa.py`](examples/ml_dsa.py) | ML-DSA-65 key pair from a seed, hedged and deterministic signing, verifying |
+| [`ml_kem.py`](examples/ml_kem.py) | ML-KEM-768 key pair from a seed, encapsulation and decapsulation of a shared secret |
 | [`context.py`](examples/context.py) | context strings binding a signature to one use |
-| [`algorithms.py`](examples/algorithms.py) | every parameter set with its seed, key and signature sizes |
+| [`algorithms.py`](examples/algorithms.py) | every parameter set with its seed, key, signature and ciphertext sizes |
 
 ```sh
 python examples/ml_dsa.py
@@ -94,24 +122,25 @@ python examples/ml_dsa.py
 ```console
 pip install ".[tests]"
 pytest                       # bundled NIST vectors + API tests
-python tests/fetch_acvp.py   # optional: download the full NIST ACVP set (~14 MB)
-pytest tests/test_acvp.py    # the official ML-DSA test cases
+python tests/fetch_acvp.py   # optional: download the full NIST ACVP set (~16 MB)
+pytest tests/test_acvp.py    # the official ML-KEM and ML-DSA test cases
 ```
 
 ## How it is built
 
-ML-DSA comes from [mldsa-native](https://github.com/pq-code-package/mldsa-native)
-(PQ Code Package, Linux Foundation), vendored unmodified at a pinned commit
-(see [`vendor/VERSIONS`](vendor/VERSIONS)).
+ML-KEM comes from [mlkem-native](https://github.com/pq-code-package/mlkem-native)
+and ML-DSA from [mldsa-native](https://github.com/pq-code-package/mldsa-native)
+(PQ Code Package, Linux Foundation), both vendored unmodified at pinned
+commits (see [`vendor/VERSIONS`](vendor/VERSIONS)).
 
 `src/` holds the build configuration and the thin API layer on top of it.
-The assembly backends of mldsa-native are not included, so the build is
+The assembly backends of mlkem-native and mldsa-native are not included, so the build is
 plain C99 everywhere, at some cost in speed.
 
 ## Security
 
 - coinlattice itself has not been independently audited.
-- `sign(rnd=...)` exists for test vectors. In normal
+- `sign(rnd=...)` and `encaps(coins=...)` exist for test vectors. In normal
   use leave them out so fresh randomness is used.
 - Secret keys are returned as Python `bytes`, which cannot be wiped from
   memory.
@@ -119,4 +148,5 @@ plain C99 everywhere, at some cost in speed.
 ## Licences
 
 coinlattice is released under the [MIT licence](LICENSE). The vendored code
-keeps its own licence: see `vendor/mldsa-native/LICENSE`.
+keeps its own licence: see `vendor/mlkem-native/LICENSE` and
+`vendor/mldsa-native/LICENSE`.

@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased](https://github.com/meherett/coinlattice/compare/v0.1.0...master)
+
+Adds ML-KEM (FIPS 203), the second NIST post-quantum algorithm: key encapsulation next to ML-DSA signatures.
+
+**New Additions:**
+
+- Add: ML-KEM (FIPS 203) key encapsulation with `ML-KEM-512`, `ML-KEM-768` and `ML-KEM-1024`, from mlkem-native (PQ Code Package) vendored at `b5367db9`. [@meherett](https://github.com/meherett)
+- Add: C API `coinlattice_kem_keypair`, `coinlattice_kem_encaps` and `coinlattice_kem_decaps`; key pairs are deterministic from a 64-byte seed (`d || z`). [@meherett](https://github.com/meherett)
+- Add: Python `KEM` class with `keypair()`, `encaps()` and `decaps()`, plus `KEMS` and `get_kem()`. [@meherett](https://github.com/meherett)
+- Add: NIST ACVP tests for ML-KEM key generation, encapsulation, decapsulation and key checks, and the `ml_kem.py` example. [@meherett](https://github.com/meherett)
+
 ## [v0.1.0](https://github.com/meherett/coinlattice/tree/v0.1.0) (2026-12-27)
 
 [Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0a1...v0.1.0)
