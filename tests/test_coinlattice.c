@@ -30,6 +30,42 @@ static void fill(uint8_t *buf, size_t len, uint8_t start)
   }
 }
 
+static void test_kem(int alg)
+{
+  static uint8_t pk[COINLATTICE_KEM_MAX_PUBLIC_KEY_BYTES], pk2[COINLATTICE_KEM_MAX_PUBLIC_KEY_BYTES];
+  static uint8_t sk[COINLATTICE_KEM_MAX_SECRET_KEY_BYTES], sk2[COINLATTICE_KEM_MAX_SECRET_KEY_BYTES];
+  static uint8_t ct[COINLATTICE_KEM_MAX_CIPHERTEXT_BYTES];
+  uint8_t seed[COINLATTICE_KEM_SEED_BYTES], coins[COINLATTICE_KEM_COINS_BYTES];
+  uint8_t ss1[COINLATTICE_KEM_SHARED_SECRET_BYTES], ss2[COINLATTICE_KEM_SHARED_SECRET_BYTES];
+  size_t pk_len = coinlattice_kem_public_key_bytes(alg);
+  size_t sk_len = coinlattice_kem_secret_key_bytes(alg);
+  size_t ct_len = coinlattice_kem_ciphertext_bytes(alg);
+
+  printf("%s\n", coinlattice_kem_name(alg));
+  CHECK(pk_len != 0 && sk_len != 0 && ct_len != 0);
+  fill(seed, sizeof(seed), 1);
+  fill(coins, sizeof(coins), 2);
+
+  CHECK(coinlattice_kem_keypair(alg, pk, sk, seed) == COINLATTICE_OK);
+  CHECK(coinlattice_kem_keypair(alg, pk2, sk2, seed) == COINLATTICE_OK);
+  CHECK(memcmp(pk, pk2, pk_len) == 0 && memcmp(sk, sk2, sk_len) == 0);
+
+  CHECK(coinlattice_kem_encaps(alg, ct, ss1, pk, coins) == COINLATTICE_OK);
+  CHECK(coinlattice_kem_decaps(alg, ss2, ct, sk) == COINLATTICE_OK);
+  CHECK(memcmp(ss1, ss2, sizeof(ss1)) == 0);
+
+  /* implicit rejection: a tampered ciphertext gives a different secret */
+  ct[0] ^= 1;
+  CHECK(coinlattice_kem_decaps(alg, ss2, ct, sk) == COINLATTICE_OK);
+  CHECK(memcmp(ss1, ss2, sizeof(ss1)) != 0);
+
+  /* a public key with out-of-range coefficients must be rejected */
+  memset(pk2, 0xff, pk_len);
+  CHECK(coinlattice_kem_encaps(alg, ct, ss1, pk2, coins) == COINLATTICE_ERR_INVALID_KEY);
+
+  CHECK(coinlattice_kem_keypair(alg, NULL, sk, seed) == COINLATTICE_ERR_INVALID_ARG);
+}
+
 static void test_sig(int alg)
 {
   static uint8_t pk[COINLATTICE_SIG_MAX_PUBLIC_KEY_BYTES], pk2[COINLATTICE_SIG_MAX_PUBLIC_KEY_BYTES];
@@ -85,21 +121,27 @@ static void test_sig(int alg)
 
 int main(void)
 {
+  static const int kems[] = {COINLATTICE_ML_KEM_512, COINLATTICE_ML_KEM_768, COINLATTICE_ML_KEM_1024};
   static const int sigs[] = {COINLATTICE_ML_DSA_44, COINLATTICE_ML_DSA_65, COINLATTICE_ML_DSA_87};
   size_t i;
 
   printf("coinlattice %s\n", coinlattice_version());
+  for (i = 0; i < sizeof(kems) / sizeof(kems[0]); i++)
+  {
+    test_kem(kems[i]);
+  }
   for (i = 0; i < sizeof(sigs) / sizeof(sigs[0]); i++)
   {
     test_sig(sigs[i]);
   }
 
-  CHECK(coinlattice_sig_name(99) == NULL);
-  CHECK(coinlattice_sig_public_key_bytes(99) == 0 && coinlattice_sig_signature_bytes(99) == 0);
+  CHECK(coinlattice_kem_name(99) == NULL && coinlattice_sig_name(99) == NULL);
+  CHECK(coinlattice_kem_public_key_bytes(99) == 0 && coinlattice_sig_public_key_bytes(99) == 0 && coinlattice_sig_signature_bytes(99) == 0);
   CHECK(coinlattice_sig_seed_bytes(99) == 0 && coinlattice_sig_random_bytes(99) == 0);
   {
     uint8_t b[64] = {0};
     CHECK(coinlattice_sig_keypair(99, b, b, b) == COINLATTICE_ERR_INVALID_ALG);
+    CHECK(coinlattice_kem_keypair(99, b, b, b) == COINLATTICE_ERR_INVALID_ALG);
     CHECK(coinlattice_sig_sign(99, b, b, 1, NULL, 0, b, NULL) == COINLATTICE_ERR_INVALID_ALG);
     CHECK(coinlattice_sig_verify(99, b, 1, b, 1, b, 0, b) == COINLATTICE_ERR_INVALID_ALG);
   }

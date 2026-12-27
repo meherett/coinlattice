@@ -1,7 +1,8 @@
 /*
- * coinlattice - post-quantum key generation and signatures.
+ * coinlattice - post-quantum key generation, signatures and key encapsulation.
  *
- * One small C API over the NIST post-quantum signature standard:
+ * One small C API over the NIST lattice-based post-quantum standards:
+ *   - ML-KEM (FIPS 203): ML-KEM-512, ML-KEM-768, ML-KEM-1024
  *   - ML-DSA (FIPS 204): ML-DSA-44, ML-DSA-65, ML-DSA-87
  *
  * Every function is deterministic: all randomness is passed in by the
@@ -48,6 +49,13 @@ extern "C" {
 #define COINLATTICE_ERR_INVALID_KEY (-4)       /* malformed public or secret key */
 #define COINLATTICE_ERR_INVALID_SIGNATURE (-5) /* signature did not verify */
 
+/* Key encapsulation algorithms */
+typedef enum {
+  COINLATTICE_ML_KEM_512 = 1,
+  COINLATTICE_ML_KEM_768 = 2,
+  COINLATTICE_ML_KEM_1024 = 3
+} coinlattice_kem_alg;
+
 /* Signature algorithms */
 typedef enum {
   COINLATTICE_ML_DSA_44 = 1,
@@ -55,9 +63,15 @@ typedef enum {
   COINLATTICE_ML_DSA_87 = 3
 } coinlattice_sig_alg;
 
+#define COINLATTICE_KEM_SEED_BYTES 64          /* d || z            */
+#define COINLATTICE_KEM_COINS_BYTES 32         /* encapsulation m   */
+#define COINLATTICE_KEM_SHARED_SECRET_BYTES 32
 #define COINLATTICE_SIG_MAX_CONTEXT_BYTES 255
 
 /* Largest sizes over all algorithms, for callers that want fixed buffers. */
+#define COINLATTICE_KEM_MAX_PUBLIC_KEY_BYTES 1568
+#define COINLATTICE_KEM_MAX_SECRET_KEY_BYTES 3168
+#define COINLATTICE_KEM_MAX_CIPHERTEXT_BYTES 1568
 #define COINLATTICE_SIG_MAX_PUBLIC_KEY_BYTES 2592
 #define COINLATTICE_SIG_MAX_SECRET_KEY_BYTES 4896
 #define COINLATTICE_SIG_MAX_SIGNATURE_BYTES 4627
@@ -66,6 +80,41 @@ typedef enum {
 
 /* Library version string, e.g. "0.1.0". */
 COINLATTICE_API const char *coinlattice_version(void);
+
+/* ---------------------------------------------------------------- KEM --- */
+
+/* Standard name ("ML-KEM-768"), or NULL for an unknown algorithm. */
+COINLATTICE_API const char *coinlattice_kem_name(int alg);
+
+/* Sizes in bytes; 0 for an unknown algorithm. */
+COINLATTICE_API size_t coinlattice_kem_public_key_bytes(int alg);
+COINLATTICE_API size_t coinlattice_kem_secret_key_bytes(int alg);
+COINLATTICE_API size_t coinlattice_kem_ciphertext_bytes(int alg);
+
+/*
+ * ML-KEM.KeyGen_internal(d, z). seed is d || z (64 bytes).
+ */
+COINLATTICE_API int coinlattice_kem_keypair(int alg, uint8_t *pk, uint8_t *sk,
+                            const uint8_t seed[COINLATTICE_KEM_SEED_BYTES]);
+
+/*
+ * ML-KEM.Encaps_internal(ek, m). coins is the 32-byte random message m and
+ * MUST come from a cryptographically secure random source. The public key is
+ * checked as required by FIPS 203; COINLATTICE_ERR_INVALID_KEY is returned if the
+ * check fails.
+ */
+COINLATTICE_API int coinlattice_kem_encaps(int alg, uint8_t *ct,
+                           uint8_t ss[COINLATTICE_KEM_SHARED_SECRET_BYTES],
+                           const uint8_t *pk,
+                           const uint8_t coins[COINLATTICE_KEM_COINS_BYTES]);
+
+/*
+ * ML-KEM.Decaps(dk, c). The secret key is checked as required by FIPS 203.
+ */
+COINLATTICE_API int coinlattice_kem_decaps(int alg, uint8_t ss[COINLATTICE_KEM_SHARED_SECRET_BYTES],
+                           const uint8_t *ct, const uint8_t *sk);
+
+/* --------------------------------------------------------- signatures --- */
 
 /* Standard name ("ML-DSA-65"), or NULL. */
 COINLATTICE_API const char *coinlattice_sig_name(int alg);
