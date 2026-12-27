@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(coinlattice VERSION 0.1.0 LANGUAGES C)
+project(coinlattice VERSION 0.2.0 LANGUAGES C)
 
 option(COINLATTICE_BUILD_SHARED "Build the shared library" ON)
 option(COINLATTICE_BUILD_STATIC "Build the static library" ON)

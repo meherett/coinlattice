@@ -1,8 +1,10 @@
 # Changelog
 
-## [Unreleased](https://github.com/meherett/coinlattice/compare/v0.1.0...master)
+## [v0.2.0](https://github.com/meherett/coinlattice/tree/v0.2.0) (2026-12-28)
 
-Adds ML-KEM (FIPS 203), the second NIST post-quantum algorithm: key encapsulation next to ML-DSA signatures.
+[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0...v0.2.0)
+
+Adds ML-KEM (FIPS 203), the second NIST post-quantum algorithm: key encapsulation next to ML-DSA signatures. v0.1.0 was tagged but not published to PyPI; this release includes all of its changes.
 
 **New Additions:**
 
@@ -10,6 +12,12 @@ Adds ML-KEM (FIPS 203), the second NIST post-quantum algorithm: key encapsulatio
 - Add: C API `coinlattice_kem_keypair`, `coinlattice_kem_encaps` and `coinlattice_kem_decaps`; key pairs are deterministic from a 64-byte seed (`d || z`). [@meherett](https://github.com/meherett)
 - Add: Python `KEM` class with `keypair()`, `encaps()` and `decaps()`, plus `KEMS` and `get_kem()`. [@meherett](https://github.com/meherett)
 - Add: NIST ACVP tests for ML-KEM key generation, encapsulation, decapsulation and key checks, and the `ml_kem.py` example. [@meherett](https://github.com/meherett)
+- Add: Sphinx documentation for ReadTheDocs, with the Changelog page generated from `CHANGELOG.md`; `pip install coinlattice[docs]` installs Sphinx. [@meherett](https://github.com/meherett)
+- Add: `examples/README.md` with a detailed section and output for each example. [@meherett](https://github.com/meherett)
+
+**Enhancements:**
+
+- Update: the Build workflow runs only on pull requests and releases, no longer on every push to `master`. [@meherett](https://github.com/meherett)
 
 ## [v0.1.0](https://github.com/meherett/coinlattice/tree/v0.1.0) (2026-12-27)
 
