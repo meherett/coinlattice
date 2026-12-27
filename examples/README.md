@@ -1,0 +1,128 @@
+# Examples
+
+Runnable scripts that show how to use coinlattice from Python. Install the
+package first, then run any script from the repository root:
+
+```
+pip install coinlattice
+```
+
+| Example | What it shows |
+|---|---|
+| [`ml_kem.py`](ml_kem.py) | ML-KEM-768 key pair from a seed, encapsulation and decapsulation of a shared secret |
+| [`ml_dsa.py`](ml_dsa.py) | ML-DSA-65 key pair from a seed, hedged and deterministic signing, verifying |
+| [`context.py`](context.py) | context strings binding a signature to one use |
+| [`algorithms.py`](algorithms.py) | every parameter set with its seed, key, signature and ciphertext sizes |
+
+### ML-KEM
+
+ML-KEM (FIPS 203) lets two sides agree on a shared secret over an insecure
+channel. The receiver makes a key pair from a 64-byte seed (`d || z`) and
+publishes the public key. The sender **encapsulates** to that public key and
+gets a ciphertext and a 32-byte shared secret. The receiver **decapsulates**
+the ciphertext with the secret key and gets the same shared secret.
+
+The key pair is deterministic: the same seed always gives the same key pair.
+Encapsulation uses fresh randomness, so the ciphertext and the shared secret
+differ on every run.
+
+```
+python examples/ml_kem.py
+```
+
+<details open>
+  <summary>Output</summary><br/>
+
+```shell
+Algorithm: ML-KEM-768
+Public Key: (1184 bytes)
+Ciphertext: (1088 bytes)
+Shared Secret: c7f62d3ea4f6681284d4cc0fa8674db693c214e9bf8e35bc39ec844d3d523217
+Both sides agree: True
+```
+</details>
+
+### ML-DSA
+
+ML-DSA (FIPS 204) signs messages. The script makes an ML-DSA-65 key pair from a
+32-byte seed (`xi`) and shows that the same seed gives the same key pair.
+
+It then signs a message twice with the default **hedged** variant: each
+signature uses fresh randomness, so the two signatures differ, and both verify.
+A tampered message does not verify. Finally, the **deterministic** variant
+(`deterministic=True`) gives the same signature every time for the same key and
+message.
+
+```
+python examples/ml_dsa.py
+```
+
+<details open>
+  <summary>Output</summary><br/>
+
+```shell
+Algorithm: ML-DSA-65
+Same seed, same key: True
+Public Key: 48683d91978e31eb3dddb8b0473482d2b88a5f625949fd8f58a561e696bd4c27... (1952 bytes)
+Secret Key: (4032 bytes)
+Signature: 8a2bf12ca75a34adf71fa6a6dcee852554a2a8f4844a35ac34f928abd166b7a7... (3309 bytes)
+Hedged signatures differ: True
+Verify: True
+Verify tampered message: False
+Deterministic is repeatable: True
+```
+</details>
+
+The signature shown differs on every run, because hedged signing uses fresh
+randomness.
+
+### Context Strings
+
+A context string (0 to 255 bytes) binds an ML-DSA signature to one use, so a
+signature made for one purpose can't be replayed for another. The script signs
+a message with the context `wallet/transaction`, then verifies it with the same
+context, with another context and with no context: only the same context
+verifies. A context over 255 bytes is rejected.
+
+```
+python examples/context.py
+```
+
+<details open>
+  <summary>Output</summary><br/>
+
+```shell
+Same context: True
+Other context: False
+No context: False
+256-byte context rejected: ValueError
+```
+</details>
+
+### Algorithms
+
+Lists every parameter set coinlattice supports, with its seed, key, signature
+and ciphertext sizes in bytes, looked up by standard name with
+`get_signature()` and `get_kem()`.
+
+```
+python examples/algorithms.py
+```
+
+<details open>
+  <summary>Output</summary><br/>
+
+```shell
+coinlattice 0.1.0
+
+Signature               Seed  Public Key  Secret Key  Signature
+ML-DSA-44                 32        1312        2560       2420
+ML-DSA-65                 32        1952        4032       3309
+ML-DSA-87                 32        2592        4896       4627
+
+KEM                     Seed  Public Key  Secret Key Ciphertext
+ML-KEM-512                64         800        1632        768
+ML-KEM-768                64        1184        2400       1088
+ML-KEM-1024               64        1568        3168       1568
+```
+</details>
