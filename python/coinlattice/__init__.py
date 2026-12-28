@@ -2,8 +2,9 @@
 
 A thin Python layer over the coinlattice C library, covering
 
-* ML-KEM (FIPS 203): ML-KEM-512, ML-KEM-768, ML-KEM-1024
-* ML-DSA (FIPS 204): ML-DSA-44, ML-DSA-65, ML-DSA-87
+* ML-KEM  (FIPS 203): ML-KEM-512, ML-KEM-768, ML-KEM-1024
+* ML-DSA  (FIPS 204): ML-DSA-44, ML-DSA-65, ML-DSA-87
+* SLH-DSA (FIPS 205): all 12 parameter sets
 
 Key generation is deterministic when a seed is given, so the same seed
 always produces the same key pair::
@@ -23,6 +24,18 @@ from ._api import (
     ML_KEM_512,
     ML_KEM_768,
     ML_KEM_1024,
+    SLH_DSA_SHA2_128F,
+    SLH_DSA_SHA2_128S,
+    SLH_DSA_SHA2_192F,
+    SLH_DSA_SHA2_192S,
+    SLH_DSA_SHA2_256F,
+    SLH_DSA_SHA2_256S,
+    SLH_DSA_SHAKE_128F,
+    SLH_DSA_SHAKE_128S,
+    SLH_DSA_SHAKE_192F,
+    SLH_DSA_SHAKE_192S,
+    SLH_DSA_SHAKE_256F,
+    SLH_DSA_SHAKE_256S,
     SIGNATURES,
     KEM,
     CoinLatticeError,
@@ -51,4 +64,16 @@ __all__ = [
     "ML_DSA_44",
     "ML_DSA_65",
     "ML_DSA_87",
+    "SLH_DSA_SHA2_128S",
+    "SLH_DSA_SHA2_128F",
+    "SLH_DSA_SHA2_192S",
+    "SLH_DSA_SHA2_192F",
+    "SLH_DSA_SHA2_256S",
+    "SLH_DSA_SHA2_256F",
+    "SLH_DSA_SHAKE_128S",
+    "SLH_DSA_SHAKE_128F",
+    "SLH_DSA_SHAKE_192S",
+    "SLH_DSA_SHAKE_192F",
+    "SLH_DSA_SHAKE_256S",
+    "SLH_DSA_SHAKE_256F",
 ]

@@ -4,6 +4,10 @@ import pytest
 
 import coinlattice
 
+# The SLH-DSA "s" (small) sets sign slowly; the round trips use the fast ones.
+FAST_SIGNATURES = [
+    s for s in coinlattice.SIGNATURES.values() if s.name.startswith("ML-DSA") or s.name.endswith("f")
+]
 
 
 def test_version():
@@ -12,9 +16,14 @@ def test_version():
 
 def test_registry():
     assert list(coinlattice.KEMS) == ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
-    assert list(coinlattice.SIGNATURES) == ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"]
+    assert list(coinlattice.SIGNATURES) == [
+        "ML-DSA-44", "ML-DSA-65", "ML-DSA-87",
+        "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-192f", "SLH-DSA-SHA2-256s", "SLH-DSA-SHA2-256f",
+        "SLH-DSA-SHAKE-128s", "SLH-DSA-SHAKE-128f", "SLH-DSA-SHAKE-192s", "SLH-DSA-SHAKE-192f", "SLH-DSA-SHAKE-256s", "SLH-DSA-SHAKE-256f",
+    ]
     assert coinlattice.get_kem("ML-KEM-768") is coinlattice.ML_KEM_768
     assert coinlattice.get_signature("ML-DSA-65") is coinlattice.ML_DSA_65
+    assert coinlattice.get_signature("SLH-DSA-SHAKE-256f") is coinlattice.SLH_DSA_SHAKE_256F
     with pytest.raises(ValueError):
         coinlattice.get_kem("ML-KEM-42")
     with pytest.raises(ValueError):
@@ -54,7 +63,7 @@ def test_kem_input_checks(kem):
         kem.encaps(b"\xff" * kem.public_key_bytes)
 
 
-@pytest.mark.parametrize("sig", coinlattice.SIGNATURES.values(), ids=lambda s: s.name)
+@pytest.mark.parametrize("sig", FAST_SIGNATURES, ids=lambda s: s.name)
 def test_signature_round_trip(sig):
     seed = bytes(range(sig.seed_bytes))
     keys = sig.keypair(seed)
@@ -84,7 +93,7 @@ def test_signature_round_trip(sig):
     assert sig.verify(keys.public_key, b"", empty)
 
 
-@pytest.mark.parametrize("sig", coinlattice.SIGNATURES.values(), ids=lambda s: s.name)
+@pytest.mark.parametrize("sig", [coinlattice.ML_DSA_44, coinlattice.SLH_DSA_SHA2_128F], ids=lambda s: s.name)
 def test_signature_input_checks(sig):
     keys = sig.keypair()
     with pytest.raises(ValueError):

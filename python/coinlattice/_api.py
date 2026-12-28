@@ -107,7 +107,7 @@ class KEM:
 
 
 class Signature:
-    """A signature scheme (one ML-DSA parameter set)."""
+    """A signature scheme (one ML-DSA or SLH-DSA parameter set)."""
 
     def __init__(self, alg: int):
         name = lib.coinlattice_sig_name(alg)
@@ -127,7 +127,9 @@ class Signature:
     def keypair(self, seed: Optional[bytes] = None) -> KeyPair:
         """Generate a key pair.
 
-        ``seed`` is ``xi`` (32 bytes) of FIPS 204. The same seed always gives the same key pair. Without a seed, one is
+        ``seed`` is ``xi`` (32 bytes) for ML-DSA, and
+        ``SK.seed || SK.prf || PK.seed`` (``seed_bytes`` long) for SLH-DSA.
+        The same seed always gives the same key pair. Without a seed, one is
         drawn from the operating system's secure random source.
         """
         seed = secrets.token_bytes(self.seed_bytes) if seed is None else _bytes(seed, "seed", self.seed_bytes)
@@ -193,10 +195,41 @@ ML_KEM_1024 = KEM(3)
 ML_DSA_44 = Signature(1)
 ML_DSA_65 = Signature(2)
 ML_DSA_87 = Signature(3)
+SLH_DSA_SHA2_128S = Signature(10)
+SLH_DSA_SHA2_128F = Signature(11)
+SLH_DSA_SHA2_192S = Signature(12)
+SLH_DSA_SHA2_192F = Signature(13)
+SLH_DSA_SHA2_256S = Signature(14)
+SLH_DSA_SHA2_256F = Signature(15)
+SLH_DSA_SHAKE_128S = Signature(20)
+SLH_DSA_SHAKE_128F = Signature(21)
+SLH_DSA_SHAKE_192S = Signature(22)
+SLH_DSA_SHAKE_192F = Signature(23)
+SLH_DSA_SHAKE_256S = Signature(24)
+SLH_DSA_SHAKE_256F = Signature(25)
 
 KEMS: Dict[str, KEM] = {k.name: k for k in (ML_KEM_512, ML_KEM_768, ML_KEM_1024)}
 
-SIGNATURES: Dict[str, Signature] = {s.name: s for s in (ML_DSA_44, ML_DSA_65, ML_DSA_87)}
+SIGNATURES: Dict[str, Signature] = {
+    s.name: s
+    for s in (
+        ML_DSA_44,
+        ML_DSA_65,
+        ML_DSA_87,
+        SLH_DSA_SHA2_128S,
+        SLH_DSA_SHA2_128F,
+        SLH_DSA_SHA2_192S,
+        SLH_DSA_SHA2_192F,
+        SLH_DSA_SHA2_256S,
+        SLH_DSA_SHA2_256F,
+        SLH_DSA_SHAKE_128S,
+        SLH_DSA_SHAKE_128F,
+        SLH_DSA_SHAKE_192S,
+        SLH_DSA_SHAKE_192F,
+        SLH_DSA_SHAKE_256S,
+        SLH_DSA_SHAKE_256F,
+    )
+}
 
 
 def get_kem(name: str) -> KEM:

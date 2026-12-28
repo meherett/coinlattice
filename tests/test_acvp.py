@@ -3,7 +3,7 @@
 Skipped unless the vectors have been downloaded with tests/fetch_acvp.py.
 Covers every ACVP case that maps onto the coinlattice API: key generation,
 ML-KEM encapsulation/decapsulation and key checks, and the external "pure"
-signature interface (deterministic and hedged) for ML-DSA.
+signature interface (deterministic and hedged) for ML-DSA and SLH-DSA.
 Pre-hash and internal-interface cases are outside the API and are not run.
 """
 
@@ -91,9 +91,24 @@ def test_mldsa_keygen():
     assert count > 0
 
 
-def test_siggen():
+def test_slhdsa_keygen():
     count = 0
-    for group in load("ML-DSA-sigGen-FIPS204"):
+    for group in load("SLH-DSA-keyGen-FIPS205"):
+        sig = coinlattice.get_signature(group["parameterSet"])
+        for t in group["tests"]:
+            keys = sig.keypair(h(t["skSeed"]) + h(t["skPrf"]) + h(t["pkSeed"]))
+            assert keys.public_key == h(t["pk"]) and keys.secret_key == h(t["sk"])
+            count += 1
+    assert count > 0
+
+
+@pytest.mark.parametrize(
+    "name,rnd_field",
+    [("ML-DSA-sigGen-FIPS204", "rnd"), ("SLH-DSA-sigGen-FIPS205", "additionalRandomness")],
+)
+def test_siggen(name, rnd_field):
+    count = 0
+    for group in load(name):
         if not pure_external(group):
             continue
         sig = coinlattice.get_signature(group["parameterSet"])
@@ -101,15 +116,16 @@ def test_siggen():
             if group["deterministic"]:
                 got = sig.sign(h(t["sk"]), h(t["message"]), h(t["context"]), deterministic=True)
             else:
-                got = sig.sign(h(t["sk"]), h(t["message"]), h(t["context"]), rnd=h(t["rnd"]))
+                got = sig.sign(h(t["sk"]), h(t["message"]), h(t["context"]), rnd=h(t[rnd_field]))
             assert got == h(t["signature"]), (group["parameterSet"], t["tcId"])
             count += 1
     assert count > 0
 
 
-def test_sigver():
+@pytest.mark.parametrize("name", ["ML-DSA-sigVer-FIPS204", "SLH-DSA-sigVer-FIPS205"])
+def test_sigver(name):
     passed = failed = 0
-    for group in load("ML-DSA-sigVer-FIPS204"):
+    for group in load(name):
         if not pure_external(group):
             continue
         sig = coinlattice.get_signature(group["parameterSet"])

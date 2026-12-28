@@ -1,6 +1,6 @@
 """Download the NIST ACVP test vectors used by tests/test_acvp.py.
 
-The files are large (about 25 MB in total), so they are fetched on demand
+The files are large (about 85 MB in total), so they are fetched on demand
 into tests/vectors/acvp/ rather than stored in the repository.
 
     python tests/fetch_acvp.py
@@ -19,6 +19,9 @@ NAMES = [
     "ML-DSA-keyGen-FIPS204",
     "ML-DSA-sigGen-FIPS204",
     "ML-DSA-sigVer-FIPS204",
+    "SLH-DSA-keyGen-FIPS205",
+    "SLH-DSA-sigGen-FIPS205",
+    "SLH-DSA-sigVer-FIPS205",
 ]
 DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectors", "acvp")
 ATTEMPTS = 5
