@@ -74,7 +74,7 @@ False
 Look up by name
 ===============
 
->>> list(coinlattice.SIGNATURES)
+>>> [name for name in coinlattice.SIGNATURES if name.startswith("ML-DSA")]
 ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87']
 >>> coinlattice.get_signature("ML-DSA-87")
 <coinlattice.Signature ML-DSA-87>

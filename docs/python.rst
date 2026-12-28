@@ -46,9 +46,58 @@ Signatures
 
     ML-DSA-87 (:class:`Signature`), security level 5.
 
+.. py:data:: coinlattice.SLH_DSA_SHA2_128S
+
+    SLH-DSA-SHA2-128s (:class:`Signature`), security level 1.
+
+.. py:data:: coinlattice.SLH_DSA_SHA2_128F
+
+    SLH-DSA-SHA2-128f (:class:`Signature`), security level 1.
+
+.. py:data:: coinlattice.SLH_DSA_SHA2_192S
+
+    SLH-DSA-SHA2-192s (:class:`Signature`), security level 3.
+
+.. py:data:: coinlattice.SLH_DSA_SHA2_192F
+
+    SLH-DSA-SHA2-192f (:class:`Signature`), security level 3.
+
+.. py:data:: coinlattice.SLH_DSA_SHA2_256S
+
+    SLH-DSA-SHA2-256s (:class:`Signature`), security level 5.
+
+.. py:data:: coinlattice.SLH_DSA_SHA2_256F
+
+    SLH-DSA-SHA2-256f (:class:`Signature`), security level 5.
+
+.. py:data:: coinlattice.SLH_DSA_SHAKE_128S
+
+    SLH-DSA-SHAKE-128s (:class:`Signature`), security level 1.
+
+.. py:data:: coinlattice.SLH_DSA_SHAKE_128F
+
+    SLH-DSA-SHAKE-128f (:class:`Signature`), security level 1.
+
+.. py:data:: coinlattice.SLH_DSA_SHAKE_192S
+
+    SLH-DSA-SHAKE-192s (:class:`Signature`), security level 3.
+
+.. py:data:: coinlattice.SLH_DSA_SHAKE_192F
+
+    SLH-DSA-SHAKE-192f (:class:`Signature`), security level 3.
+
+.. py:data:: coinlattice.SLH_DSA_SHAKE_256S
+
+    SLH-DSA-SHAKE-256s (:class:`Signature`), security level 5.
+
+.. py:data:: coinlattice.SLH_DSA_SHAKE_256F
+
+    SLH-DSA-SHAKE-256f (:class:`Signature`), security level 5.
+
 .. py:data:: coinlattice.SIGNATURES
 
-    Every signature scheme by its standard name: ``{"ML-DSA-44": ML_DSA_44, "ML-DSA-65": ML_DSA_65, "ML-DSA-87": ML_DSA_87}``.
+    Every signature scheme by its standard name, the three ML-DSA and twelve SLH-DSA parameter sets:
+    ``{"ML-DSA-44": ML_DSA_44, ..., "SLH-DSA-SHAKE-256f": SLH_DSA_SHAKE_256F}``.
 
 .. autofunction:: coinlattice.get_signature
 

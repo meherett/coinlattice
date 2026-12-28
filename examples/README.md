@@ -11,6 +11,7 @@ pip install coinlattice
 |---|---|
 | [`ml_kem.py`](ml_kem.py) | ML-KEM-768 key pair from a seed, encapsulation and decapsulation of a shared secret |
 | [`ml_dsa.py`](ml_dsa.py) | ML-DSA-65 key pair from a seed, hedged and deterministic signing, verifying |
+| [`slh_dsa.py`](slh_dsa.py) | SLH-DSA-SHA2-128s key pair from a seed, hedged and deterministic signing, verifying |
 | [`context.py`](context.py) | context strings binding a signature to one use |
 | [`algorithms.py`](algorithms.py) | every parameter set with its seed, key, signature and ciphertext sizes |
 
@@ -76,9 +77,47 @@ Deterministic is repeatable: True
 The signature shown differs on every run, because hedged signing uses fresh
 randomness.
 
+### SLH-DSA
+
+SLH-DSA (FIPS 205) is a hash-based signature: its security rests only on the
+hash function (SHA-2 or SHAKE), not on lattices. The script makes an
+SLH-DSA-SHA2-128s key pair from a 48-byte seed (`SK.seed || SK.prf || PK.seed`)
+and shows that the same seed gives the same key pair.
+
+SLH-DSA keys are small (a 32-byte public key here) but signatures are large
+(7,856 bytes). The script signs with the hedged and the deterministic variants,
+like the ML-DSA example. The "s" (small) sets give shorter signatures, and the
+"f" (fast) sets sign faster.
+
+> The upstream slhdsa-c is still work in progress and isn't yet recommended for
+> production; see the Security section of the [README](../README.md#security).
+
+```
+python examples/slh_dsa.py
+```
+
+<details open>
+  <summary>Output</summary><br/>
+
+```shell
+Algorithm: SLH-DSA-SHA2-128s
+Same seed, same key: True
+Public Key: 202122232425262728292a2b2c2d2e2f990ce6298792b128846a8e4a3a68954c (32 bytes)
+Secret Key: (64 bytes)
+Signature: 697c999dfc04fc0d92108d273ec645fc3435803d4d795544c465545be83f2f12... (7856 bytes)
+Hedged signatures differ: True
+Verify: True
+Verify tampered message: False
+Deterministic is repeatable: True
+```
+</details>
+
+The signature shown differs on every run, because hedged signing uses fresh
+randomness.
+
 ### Context Strings
 
-A context string (0 to 255 bytes) binds an ML-DSA signature to one use, so a
+A context string (0 to 255 bytes) binds an ML-DSA or SLH-DSA signature to one use, so a
 signature made for one purpose can't be replayed for another. The script signs
 a message with the context `wallet/transaction`, then verifies it with the same
 context, with another context and with no context: only the same context
@@ -113,16 +152,28 @@ python examples/algorithms.py
   <summary>Output</summary><br/>
 
 ```shell
-coinlattice 0.2.0
-
-Signature               Seed  Public Key  Secret Key  Signature
-ML-DSA-44                 32        1312        2560       2420
-ML-DSA-65                 32        1952        4032       3309
-ML-DSA-87                 32        2592        4896       4627
-
-KEM                     Seed  Public Key  Secret Key Ciphertext
-ML-KEM-512                64         800        1632        768
-ML-KEM-768                64        1184        2400       1088
+coinlattice 0.2.0
+
+Signature               Seed  Public Key  Secret Key  Signature
+ML-DSA-44                 32        1312        2560       2420
+ML-DSA-65                 32        1952        4032       3309
+ML-DSA-87                 32        2592        4896       4627
+SLH-DSA-SHA2-128s         48          32          64       7856
+SLH-DSA-SHA2-128f         48          32          64      17088
+SLH-DSA-SHA2-192s         72          48          96      16224
+SLH-DSA-SHA2-192f         72          48          96      35664
+SLH-DSA-SHA2-256s         96          64         128      29792
+SLH-DSA-SHA2-256f         96          64         128      49856
+SLH-DSA-SHAKE-128s        48          32          64       7856
+SLH-DSA-SHAKE-128f        48          32          64      17088
+SLH-DSA-SHAKE-192s        72          48          96      16224
+SLH-DSA-SHAKE-192f        72          48          96      35664
+SLH-DSA-SHAKE-256s        96          64         128      29792
+SLH-DSA-SHAKE-256f        96          64         128      49856
+
+KEM                     Seed  Public Key  Secret Key Ciphertext
+ML-KEM-512                64         800        1632        768
+ML-KEM-768                64        1184        2400       1088
 ML-KEM-1024               64        1568        3168       1568
 ```
 </details>

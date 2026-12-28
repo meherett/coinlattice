@@ -15,6 +15,7 @@ coinlattice
 
     ML-KEM (FIPS 203) <ml_kem.rst>
     ML-DSA (FIPS 204) <ml_dsa.rst>
+    SLH-DSA (FIPS 205) <slh_dsa.rst>
 
 .. toctree::
     :maxdepth: 3

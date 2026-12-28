@@ -11,12 +11,14 @@ with a Python package on top.
 
 > coinlattice is inspired by [coincurve](https://github.com/ofek/coincurve), the
 > fast Python library for secp256k1: coincurve covers elliptic curves,
-> coinlattice covers lattices, the maths behind the NIST post-quantum standards.
+> coinlattice covers the NIST post-quantum standards: lattice-based ML-KEM and
+> ML-DSA, and hash-based SLH-DSA.
 
 | Standard | Algorithm | Parameter sets |
 |----------|-----------|----------------|
 | FIPS 203 | ML-KEM    | ML-KEM-512, ML-KEM-768, ML-KEM-1024 |
 | FIPS 204 | ML-DSA    | ML-DSA-44, ML-DSA-65, ML-DSA-87 |
+| FIPS 205 | SLH-DSA   | SLH-DSA-SHA2-128s/f, -192s/f, -256s/f and SLH-DSA-SHAKE-128s/f, -192s/f, -256s/f |
 
 Everything is deterministic at the C level: seeds and randomness are passed
 in by the caller, so the same seed gives the same key pair on every platform.
@@ -40,8 +42,14 @@ keys = kem.keypair(seed=bytes(64))         # same seed -> same key pair
 ciphertext, secret = kem.encaps(keys.public_key)
 assert kem.decaps(keys.secret_key, ciphertext) == secret
 
+slh = coinlattice.SLH_DSA_SHA2_128S
+keys = slh.keypair(seed=bytes(48))         # SK.seed || SK.prf || PK.seed
+signature = slh.sign(keys.secret_key, b"message")
+assert slh.verify(keys.public_key, b"message", signature)
+
 # Look up by standard name
 coinlattice.get_signature("ML-DSA-87")
+coinlattice.get_signature("SLH-DSA-SHAKE-256f")
 coinlattice.get_kem("ML-KEM-1024")
 list(coinlattice.KEMS), list(coinlattice.SIGNATURES)
 ```
@@ -50,6 +58,7 @@ list(coinlattice.KEMS), list(coinlattice.SIGNATURES)
 |-----------|------|---------|
 | ML-KEM    | 64 bytes | `d \|\| z` of FIPS 203 (`kem.seed_bytes`) |
 | ML-DSA    | 32 bytes | `xi` of FIPS 204 (`sig.seed_bytes`) |
+| SLH-DSA   | 48, 72 or 96 bytes | `SK.seed \|\| SK.prf \|\| PK.seed` of FIPS 205, 3n bytes for n = 16, 24 or 32 (`sig.seed_bytes`) |
 
 | Parameter set | Security level | Public key | Secret key | Ciphertext |
 |---------------|----------------|------------|------------|------------|
@@ -66,6 +75,18 @@ unrelated secret instead.
 | ML-DSA-44     | 2 | 1,312 bytes | 2,560 bytes | 2,420 bytes |
 | ML-DSA-65     | 3 | 1,952 bytes | 4,032 bytes | 3,309 bytes |
 | ML-DSA-87     | 5 | 2,592 bytes | 4,896 bytes | 4,627 bytes |
+
+| Parameter set | Security level | Public key | Secret key | Signature |
+|---------------|----------------|------------|------------|-----------|
+| SLH-DSA-SHA2-128s, SLH-DSA-SHAKE-128s | 1 | 32 bytes | 64 bytes  | 7,856 bytes  |
+| SLH-DSA-SHA2-128f, SLH-DSA-SHAKE-128f | 1 | 32 bytes | 64 bytes  | 17,088 bytes |
+| SLH-DSA-SHA2-192s, SLH-DSA-SHAKE-192s | 3 | 48 bytes | 96 bytes  | 16,224 bytes |
+| SLH-DSA-SHA2-192f, SLH-DSA-SHAKE-192f | 3 | 48 bytes | 96 bytes  | 35,664 bytes |
+| SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-256s | 5 | 64 bytes | 128 bytes | 29,792 bytes |
+| SLH-DSA-SHA2-256f, SLH-DSA-SHAKE-256f | 5 | 64 bytes | 128 bytes | 49,856 bytes |
+
+SLH-DSA's security rests only on its hash function (SHA-2 or SHAKE). The "s"
+(small) sets give shorter signatures, the "f" (fast) sets sign faster.
 
 `sign()` uses the hedged variant by default (fresh randomness per signature).
 Pass `deterministic=True` for the deterministic variant.
@@ -112,14 +133,15 @@ random source.
 ```console
 pip install -e .[tests]
 pytest                       # bundled NIST vectors and API tests
-python tests/fetch_acvp.py   # optional: download the full NIST ACVP set (~16 MB)
-pytest tests/test_acvp.py    # the official ML-KEM and ML-DSA test cases
+python tests/fetch_acvp.py   # optional: download the full NIST ACVP set (~85 MB)
+pytest tests/test_acvp.py    # the official ML-KEM, ML-DSA and SLH-DSA test cases
 ```
 
 What is tested:
 
 - **NIST ACVP**: every official test case that maps onto the coinlattice API: ML-KEM key generation, encapsulation,
-  decapsulation and key checks; ML-DSA key generation, signing (deterministic and hedged) and verification.
+  decapsulation and key checks; ML-DSA and SLH-DSA key generation, signing (deterministic and hedged) and
+  verification.
 - **Known-answer vectors** bundled in `tests/vectors/kat.json`, so the tests run offline.
 - **API tests**: deterministic key pairs, round trips, implicit rejection, context strings and input checks for every
   parameter set.
@@ -129,9 +151,10 @@ The results were also cross-checked against [pyca/cryptography](https://cryptogr
 
 ## How it is built
 
-ML-KEM comes from [mlkem-native](https://github.com/pq-code-package/mlkem-native)
-and ML-DSA from [mldsa-native](https://github.com/pq-code-package/mldsa-native)
-(PQ Code Package, Linux Foundation), both vendored unmodified at pinned
+ML-KEM comes from [mlkem-native](https://github.com/pq-code-package/mlkem-native),
+ML-DSA from [mldsa-native](https://github.com/pq-code-package/mldsa-native) and
+SLH-DSA from [slhdsa-c](https://github.com/pq-code-package/slhdsa-c)
+(PQ Code Package, Linux Foundation), all vendored unmodified at pinned
 commits (see [`vendor/VERSIONS`](vendor/VERSIONS)).
 
 `src/` holds the build configuration and the thin API layer on top of it.
@@ -141,6 +164,9 @@ plain C99 everywhere, at some cost in speed.
 ## Security
 
 - coinlattice itself has not been independently audited.
+- slhdsa-c, the SLH-DSA code, is still work in progress upstream, and its
+  authors don't yet recommend it for production or for protecting sensitive
+  data. ML-KEM and ML-DSA don't depend on it.
 - `sign(rnd=...)` and `encaps(coins=...)` exist for test vectors. In normal
   use leave them out so fresh randomness is used.
 - Secret keys are returned as Python `bytes`, which cannot be wiped from

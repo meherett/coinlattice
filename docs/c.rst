@@ -82,10 +82,12 @@ Example:
     coinlattice_kem_decaps(COINLATTICE_ML_KEM_768, ss2, ct, sk);
     /* ss1 == ss2 */
 
-ML-DSA
-======
+ML-DSA and SLH-DSA
+==================
 
-Algorithms: ``COINLATTICE_ML_DSA_44``, ``COINLATTICE_ML_DSA_65``, ``COINLATTICE_ML_DSA_87``.
+Algorithms: ``COINLATTICE_ML_DSA_44``, ``COINLATTICE_ML_DSA_65``, ``COINLATTICE_ML_DSA_87``, and the SLH-DSA sets
+``COINLATTICE_SLH_DSA_SHA2_128S`` to ``COINLATTICE_SLH_DSA_SHA2_256F`` and ``COINLATTICE_SLH_DSA_SHAKE_128S`` to
+``COINLATTICE_SLH_DSA_SHAKE_256F`` (``S`` small, ``F`` fast).
 
 .. code-block:: c
 
@@ -93,12 +95,12 @@ Algorithms: ``COINLATTICE_ML_DSA_44``, ``COINLATTICE_ML_DSA_65``, ``COINLATTICE_
     size_t coinlattice_sig_public_key_bytes(int alg);
     size_t coinlattice_sig_secret_key_bytes(int alg);
     size_t coinlattice_sig_signature_bytes(int alg);
-    size_t coinlattice_sig_seed_bytes(int alg);    /* 32 (xi) */
-    size_t coinlattice_sig_random_bytes(int alg);  /* 32 (rnd) */
+    size_t coinlattice_sig_seed_bytes(int alg);    /* ML-DSA: 32 (xi); SLH-DSA: 3n (SK.seed || SK.prf || PK.seed) */
+    size_t coinlattice_sig_random_bytes(int alg);  /* ML-DSA: 32 (rnd); SLH-DSA: n (addrnd) */
 
     int coinlattice_sig_keypair(int alg, uint8_t *pk, uint8_t *sk, const uint8_t *seed);
 
-    /* rnd: 32 bytes for the hedged variant, or NULL for the deterministic variant */
+    /* rnd: coinlattice_sig_random_bytes(alg) bytes for the hedged variant, or NULL for the deterministic variant */
     int coinlattice_sig_sign(int alg, uint8_t *sig, const uint8_t *msg, size_t msg_len,
                              const uint8_t *ctx, size_t ctx_len, const uint8_t *sk, const uint8_t *rnd);
     int coinlattice_sig_verify(int alg, const uint8_t *sig, size_t sig_len, const uint8_t *msg, size_t msg_len,

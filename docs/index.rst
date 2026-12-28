@@ -24,7 +24,8 @@ Post-quantum key generation, signatures and key encapsulation on a C core, with 
 .. epigraph::
 
     coinlattice is inspired by `coincurve <https://github.com/ofek/coincurve>`_, the fast Python library for secp256k1:
-    coincurve covers elliptic curves, coinlattice covers lattices, the maths behind the NIST post-quantum standards.
+    coincurve covers elliptic curves, coinlattice covers the NIST post-quantum standards: lattice-based ML-KEM and
+    ML-DSA, and hash-based SLH-DSA.
 
 .. list-table::
    :widths: 20 20 60
@@ -39,6 +40,9 @@ Post-quantum key generation, signatures and key encapsulation on a C core, with 
    * - FIPS 204
      - :doc:`ML-DSA <ml_dsa>`
      - ML-DSA-44, ML-DSA-65, ML-DSA-87
+   * - FIPS 205
+     - :doc:`SLH-DSA <slh_dsa>`
+     - SLH-DSA-SHA2-128s/f, -192s/f, -256s/f and SLH-DSA-SHAKE-128s/f, -192s/f, -256s/f
 
 Everything is deterministic at the C level: seeds and randomness are passed in by the caller, so the same seed gives
 the same key pair on every platform.
@@ -67,8 +71,9 @@ Explore more `Examples <https://github.com/meherett/coinlattice/tree/master/exam
 How it is built
 ===============
 
-ML-KEM comes from `mlkem-native <https://github.com/pq-code-package/mlkem-native>`_ and ML-DSA from
-`mldsa-native <https://github.com/pq-code-package/mldsa-native>`_ (PQ Code Package, Linux Foundation), both vendored
+ML-KEM comes from `mlkem-native <https://github.com/pq-code-package/mlkem-native>`_, ML-DSA from
+`mldsa-native <https://github.com/pq-code-package/mldsa-native>`_ and SLH-DSA from
+`slhdsa-c <https://github.com/pq-code-package/slhdsa-c>`_ (PQ Code Package, Linux Foundation), all vendored
 unmodified at pinned commits. coinlattice adds a small C API on top of them and Python bindings with
 `cffi <https://cffi.readthedocs.io>`_.
 
@@ -82,13 +87,14 @@ Testing
 
     pip install -e .[tests]
     pytest                       # bundled NIST vectors and API tests
-    python tests/fetch_acvp.py   # optional: download the full NIST ACVP set (~16 MB)
-    pytest tests/test_acvp.py    # the official ML-KEM and ML-DSA test cases
+    python tests/fetch_acvp.py   # optional: download the full NIST ACVP set (~85 MB)
+    pytest tests/test_acvp.py    # the official ML-KEM, ML-DSA and SLH-DSA test cases
 
 What is tested:
 
 - **NIST ACVP**: every official test case that maps onto the coinlattice API: ML-KEM key generation, encapsulation,
-  decapsulation and key checks; ML-DSA key generation, signing (deterministic and hedged) and verification.
+  decapsulation and key checks; ML-DSA and SLH-DSA key generation, signing (deterministic and hedged) and
+  verification.
 - **Known-answer vectors** bundled in ``tests/vectors/kat.json``, so the tests run offline.
 - **API tests**: deterministic key pairs, round trips, implicit rejection, context strings and input checks for every
   parameter set.
@@ -99,8 +105,10 @@ The results were also cross-checked against `pyca/cryptography <https://cryptogr
 Security
 ========
 
-- coinlattice itself has not been independently audited. The algorithms come from mlkem-native and mldsa-native of
-  the PQ Code Package, vendored unmodified.
+- coinlattice itself has not been independently audited. The algorithms come from mlkem-native, mldsa-native and
+  slhdsa-c of the PQ Code Package, vendored unmodified.
+- slhdsa-c, the SLH-DSA code, is still work in progress upstream, and its authors don't yet recommend it for
+  production or for protecting sensitive data. ML-KEM and ML-DSA don't depend on it.
 - ``sign(rnd=...)`` and ``encaps(coins=...)`` exist for test vectors. In normal use leave them out, so fresh
   randomness from the operating system is used.
 - Secret keys are returned as Python ``bytes``, which cannot be wiped from memory.
