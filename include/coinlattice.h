@@ -1,9 +1,10 @@
 /*
  * coinlattice - post-quantum key generation, signatures and key encapsulation.
  *
- * One small C API over the NIST lattice-based post-quantum standards:
- *   - ML-KEM (FIPS 203): ML-KEM-512, ML-KEM-768, ML-KEM-1024
- *   - ML-DSA (FIPS 204): ML-DSA-44, ML-DSA-65, ML-DSA-87
+ * One small C API over the three NIST post-quantum standards:
+ *   - ML-KEM  (FIPS 203): ML-KEM-512, ML-KEM-768, ML-KEM-1024
+ *   - ML-DSA  (FIPS 204): ML-DSA-44, ML-DSA-65, ML-DSA-87
+ *   - SLH-DSA (FIPS 205): all 12 parameter sets
  *
  * Every function is deterministic: all randomness is passed in by the
  * caller. The library never calls an operating system random source, so the
@@ -60,7 +61,19 @@ typedef enum {
 typedef enum {
   COINLATTICE_ML_DSA_44 = 1,
   COINLATTICE_ML_DSA_65 = 2,
-  COINLATTICE_ML_DSA_87 = 3
+  COINLATTICE_ML_DSA_87 = 3,
+  COINLATTICE_SLH_DSA_SHA2_128S = 10,
+  COINLATTICE_SLH_DSA_SHA2_128F = 11,
+  COINLATTICE_SLH_DSA_SHA2_192S = 12,
+  COINLATTICE_SLH_DSA_SHA2_192F = 13,
+  COINLATTICE_SLH_DSA_SHA2_256S = 14,
+  COINLATTICE_SLH_DSA_SHA2_256F = 15,
+  COINLATTICE_SLH_DSA_SHAKE_128S = 20,
+  COINLATTICE_SLH_DSA_SHAKE_128F = 21,
+  COINLATTICE_SLH_DSA_SHAKE_192S = 22,
+  COINLATTICE_SLH_DSA_SHAKE_192F = 23,
+  COINLATTICE_SLH_DSA_SHAKE_256S = 24,
+  COINLATTICE_SLH_DSA_SHAKE_256F = 25
 } coinlattice_sig_alg;
 
 #define COINLATTICE_KEM_SEED_BYTES 64          /* d || z            */
@@ -74,8 +87,8 @@ typedef enum {
 #define COINLATTICE_KEM_MAX_CIPHERTEXT_BYTES 1568
 #define COINLATTICE_SIG_MAX_PUBLIC_KEY_BYTES 2592
 #define COINLATTICE_SIG_MAX_SECRET_KEY_BYTES 4896
-#define COINLATTICE_SIG_MAX_SIGNATURE_BYTES 4627
-#define COINLATTICE_SIG_MAX_SEED_BYTES 32
+#define COINLATTICE_SIG_MAX_SIGNATURE_BYTES 49856
+#define COINLATTICE_SIG_MAX_SEED_BYTES 96
 #define COINLATTICE_SIG_MAX_RANDOM_BYTES 32
 
 /* Library version string, e.g. "0.2.0". */
@@ -116,7 +129,7 @@ COINLATTICE_API int coinlattice_kem_decaps(int alg, uint8_t ss[COINLATTICE_KEM_S
 
 /* --------------------------------------------------------- signatures --- */
 
-/* Standard name ("ML-DSA-65"), or NULL. */
+/* Standard name ("ML-DSA-65", "SLH-DSA-SHA2-128s"), or NULL. */
 COINLATTICE_API const char *coinlattice_sig_name(int alg);
 
 /* Sizes in bytes; 0 for an unknown algorithm. */
@@ -124,14 +137,22 @@ COINLATTICE_API size_t coinlattice_sig_public_key_bytes(int alg);
 COINLATTICE_API size_t coinlattice_sig_secret_key_bytes(int alg);
 COINLATTICE_API size_t coinlattice_sig_signature_bytes(int alg);
 
-/* Key generation seed size: 32 bytes (xi) for ML-DSA; 0 if unknown. */
+/*
+ * Key generation seed size:
+ *   ML-DSA : 32 bytes (xi)
+ *   SLH-DSA: 3n bytes (SK.seed || SK.prf || PK.seed), n = 16, 24 or 32
+ */
 COINLATTICE_API size_t coinlattice_sig_seed_bytes(int alg);
 
-/* Signing randomness size: 32 bytes (rnd) for ML-DSA; 0 if unknown. */
+/*
+ * Signing randomness size:
+ *   ML-DSA : 32 bytes (rnd)
+ *   SLH-DSA: n bytes (addrnd)
+ */
 COINLATTICE_API size_t coinlattice_sig_random_bytes(int alg);
 
 /*
- * ML-DSA.KeyGen_internal(xi).
+ * ML-DSA.KeyGen_internal(xi) or slh_keygen_internal(SK.seed, SK.prf, PK.seed).
  * seed must be coinlattice_sig_seed_bytes(alg) long.
  */
 COINLATTICE_API int coinlattice_sig_keypair(int alg, uint8_t *pk, uint8_t *sk,
@@ -139,7 +160,7 @@ COINLATTICE_API int coinlattice_sig_keypair(int alg, uint8_t *pk, uint8_t *sk,
 
 /*
  * Pure (non pre-hash) signature over msg with an optional context string of
- * at most 255 bytes, as in ML-DSA.Sign.
+ * at most 255 bytes, as in ML-DSA.Sign / slh_sign.
  *
  * rnd points to coinlattice_sig_random_bytes(alg) random bytes for the hedged
  * (recommended) variant. Passing NULL selects the deterministic variant.

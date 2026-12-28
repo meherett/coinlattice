@@ -43,6 +43,14 @@ SOURCES = [
     "src/coinlattice.c",
     "src/coinlattice_mlkem.c",
     "src/coinlattice_mldsa.c",
+    "src/coinlattice_slhdsa.c",
+    "vendor/slhdsa-c/slh_dsa.c",
+    "vendor/slhdsa-c/slh_sha2.c",
+    "vendor/slhdsa-c/slh_shake.c",
+    "vendor/slhdsa-c/sha2_256.c",
+    "vendor/slhdsa-c/sha2_512.c",
+    "vendor/slhdsa-c/sha3_api.c",
+    "vendor/slhdsa-c/sha3_f1600.c",
 ]
 
 INCLUDE_DIRS = [
@@ -50,6 +58,7 @@ INCLUDE_DIRS = [
     "src",
     "vendor/mlkem-native/mlkem",
     "vendor/mldsa-native/mldsa",
+    "vendor/slhdsa-c",
 ]
 
 if sys.platform == "win32" and "GCC" not in sys.version:

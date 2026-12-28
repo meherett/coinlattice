@@ -1,4 +1,4 @@
-/* Public signature API. */
+/* Public signature API and dispatch between ML-DSA and SLH-DSA. */
 #include "coinlattice.h"
 #include "coinlattice_internal.h"
 
@@ -33,7 +33,7 @@ const char *coinlattice_sig_name(int alg)
     case COINLATTICE_ML_DSA_87:
       return "ML-DSA-87";
     default:
-      return NULL;
+      return coinlattice_slh_name(alg);
   }
 }
 
@@ -48,7 +48,7 @@ size_t coinlattice_sig_public_key_bytes(int alg)
     case COINLATTICE_ML_DSA_87:
       return 2592;
     default:
-      return 0;
+      return coinlattice_slh_pk_bytes(alg);
   }
 }
 
@@ -63,7 +63,7 @@ size_t coinlattice_sig_secret_key_bytes(int alg)
     case COINLATTICE_ML_DSA_87:
       return 4896;
     default:
-      return 0;
+      return coinlattice_slh_sk_bytes(alg);
   }
 }
 
@@ -78,7 +78,7 @@ size_t coinlattice_sig_signature_bytes(int alg)
     case COINLATTICE_ML_DSA_87:
       return 4627;
     default:
-      return 0;
+      return coinlattice_slh_sig_bytes(alg);
   }
 }
 
@@ -88,7 +88,8 @@ size_t coinlattice_sig_seed_bytes(int alg)
   {
     return 32;
   }
-  return 0;
+  /* SLH-DSA: 3n, and the public key is 2n */
+  return (coinlattice_slh_pk_bytes(alg) / 2) * 3;
 }
 
 size_t coinlattice_sig_random_bytes(int alg)
@@ -97,7 +98,7 @@ size_t coinlattice_sig_random_bytes(int alg)
   {
     return 32;
   }
-  return 0;
+  return coinlattice_slh_pk_bytes(alg) / 2;
 }
 
 int coinlattice_sig_keypair(int alg, uint8_t *pk, uint8_t *sk, const uint8_t *seed)
@@ -112,7 +113,7 @@ int coinlattice_sig_keypair(int alg, uint8_t *pk, uint8_t *sk, const uint8_t *se
   {
     return coinlattice_mldsa_keypair(level, pk, sk, seed);
   }
-  return COINLATTICE_ERR_INVALID_ALG;
+  return coinlattice_slh_keypair(alg, pk, sk, seed);
 }
 
 int coinlattice_sig_sign(int alg, uint8_t *sig, const uint8_t *msg, size_t msg_len,
@@ -138,7 +139,7 @@ int coinlattice_sig_sign(int alg, uint8_t *sig, const uint8_t *msg, size_t msg_l
   {
     return coinlattice_mldsa_sign(level, sig, msg, msg_len, ctx, ctx_len, sk, rnd);
   }
-  return COINLATTICE_ERR_INVALID_ALG;
+  return coinlattice_slh_sign(alg, sig, msg, msg_len, ctx, ctx_len, sk, rnd);
 }
 
 int coinlattice_sig_verify(int alg, const uint8_t *sig, size_t sig_len,
@@ -173,5 +174,5 @@ int coinlattice_sig_verify(int alg, const uint8_t *sig, size_t sig_len,
   {
     return coinlattice_mldsa_verify(level, sig, msg, msg_len, ctx, ctx_len, pk);
   }
-  return COINLATTICE_ERR_INVALID_ALG;
+  return coinlattice_slh_verify(alg, sig, sig_len, msg, msg_len, ctx, ctx_len, pk);
 }

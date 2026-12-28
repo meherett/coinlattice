@@ -18,14 +18,22 @@ set(COINLATTICE_VENDOR ${CMAKE_CURRENT_SOURCE_DIR}/vendor)
 set(COINLATTICE_SOURCES
   src/coinlattice.c
   src/coinlattice_mlkem.c
-  src/coinlattice_mldsa.c)
+  src/coinlattice_mldsa.c
+  src/coinlattice_slhdsa.c
+  ${COINLATTICE_VENDOR}/slhdsa-c/slh_dsa.c
+  ${COINLATTICE_VENDOR}/slhdsa-c/slh_sha2.c
+  ${COINLATTICE_VENDOR}/slhdsa-c/slh_shake.c
+  ${COINLATTICE_VENDOR}/slhdsa-c/sha2_256.c
+  ${COINLATTICE_VENDOR}/slhdsa-c/sha2_512.c
+  ${COINLATTICE_VENDOR}/slhdsa-c/sha3_api.c
+  ${COINLATTICE_VENDOR}/slhdsa-c/sha3_f1600.c)
 
 function(coinlattice_configure target)
   target_include_directories(${target}
     PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
            $<INSTALL_INTERFACE:include>
     PRIVATE src ${COINLATTICE_VENDOR}/mlkem-native/mlkem
-            ${COINLATTICE_VENDOR}/mldsa-native/mldsa)
+            ${COINLATTICE_VENDOR}/mldsa-native/mldsa ${COINLATTICE_VENDOR}/slhdsa-c)
   set_target_properties(${target} PROPERTIES OUTPUT_NAME coinlattice)
 endfunction()
 
