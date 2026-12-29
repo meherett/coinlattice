@@ -9,7 +9,7 @@ description = "Post-quantum key generation, signatures and key encapsulation (ML
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE", "vendor/mlkem-native/LICENSE", "vendor/mldsa-native/LICENSE", "vendor/slhdsa-c/LICENSE"]
+license-files = ["LICENSE", "vendor/mlkem-native/LICENSE", "vendor/mldsa-native/LICENSE", "vendor/slhdsa-c/LICENSE", "vendor/falcon/LICENSE"]
 authors = [{name = "Meheret Tesfaye Batu"}]
 dependencies = ["cffi>=1.16"]
 keywords = ["post-quantum", "cryptography", "ML-KEM", "Kyber", "FIPS 203", "key encapsulation", "ML-DSA", "Dilithium", "FIPS 204", "signatures", "lattice", "SLH-DSA", "SPHINCS+", "FIPS 205", "hash-based"]
