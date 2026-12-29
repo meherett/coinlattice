@@ -9,7 +9,7 @@ secret key can be verified by anyone with the public key.
    :widths: 25 20 20 20 20
    :header-rows: 1
 
-   * - Parameter set
+   * - Parameter
      - Security level
      - Public key
      - Secret key

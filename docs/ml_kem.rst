@@ -10,7 +10,7 @@ and a 32-byte shared secret; the owner of the secret key **decapsulates** the ci
    :widths: 25 20 20 20 20
    :header-rows: 1
 
-   * - Parameter set
+   * - Parameter
      - Security level
      - Public key
      - Secret key

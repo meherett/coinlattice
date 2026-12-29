@@ -8,13 +8,25 @@ The C library is the core of coinlattice; the Python package is a thin layer ove
 Building
 ========
 
-::
+Configure the build:
+
+.. code-block:: console
 
     cmake -S . -B build
+
+This produces a static and a shared ``coinlattice`` library:
+
+.. code-block:: console
+
     cmake --build build
+
+Run the C self-test:
+
+.. code-block:: console
+
     ctest --test-dir build
 
-This produces a static and a shared ``coinlattice`` library and runs the self-test. The library exports only
+The library exports only
 ``coinlattice_*`` symbols and never calls an operating system random source: seeds and randomness always come from the
 caller.
 
@@ -82,12 +94,13 @@ Example:
     coinlattice_kem_decaps(COINLATTICE_ML_KEM_768, ss2, ct, sk);
     /* ss1 == ss2 */
 
-ML-DSA and SLH-DSA
-==================
+Signatures
+==========
 
-Algorithms: ``COINLATTICE_ML_DSA_44``, ``COINLATTICE_ML_DSA_65``, ``COINLATTICE_ML_DSA_87``, and the SLH-DSA sets
+Algorithms: ``COINLATTICE_ML_DSA_44``, ``COINLATTICE_ML_DSA_65``, ``COINLATTICE_ML_DSA_87``, the SLH-DSA sets
 ``COINLATTICE_SLH_DSA_SHA2_128S`` to ``COINLATTICE_SLH_DSA_SHA2_256F`` and ``COINLATTICE_SLH_DSA_SHAKE_128S`` to
-``COINLATTICE_SLH_DSA_SHAKE_256F`` (``S`` small, ``F`` fast).
+``COINLATTICE_SLH_DSA_SHAKE_256F`` (``S`` small, ``F`` fast), and ``COINLATTICE_FALCON_512``,
+``COINLATTICE_FALCON_1024``.
 
 .. code-block:: c
 
@@ -95,8 +108,8 @@ Algorithms: ``COINLATTICE_ML_DSA_44``, ``COINLATTICE_ML_DSA_65``, ``COINLATTICE_
     size_t coinlattice_sig_public_key_bytes(int alg);
     size_t coinlattice_sig_secret_key_bytes(int alg);
     size_t coinlattice_sig_signature_bytes(int alg);
-    size_t coinlattice_sig_seed_bytes(int alg);    /* ML-DSA: 32 (xi); SLH-DSA: 3n (SK.seed || SK.prf || PK.seed) */
-    size_t coinlattice_sig_random_bytes(int alg);  /* ML-DSA: 32 (rnd); SLH-DSA: n (addrnd) */
+    size_t coinlattice_sig_seed_bytes(int alg);    /* ML-DSA: 32 (xi); SLH-DSA: 3n (SK.seed || SK.prf || PK.seed); Falcon: 48 */
+    size_t coinlattice_sig_random_bytes(int alg);  /* ML-DSA: 32 (rnd); SLH-DSA: n (addrnd); Falcon: 48 */
 
     int coinlattice_sig_keypair(int alg, uint8_t *pk, uint8_t *sk, const uint8_t *seed);
 
@@ -120,3 +133,8 @@ Example:
     coinlattice_sig_sign(COINLATTICE_ML_DSA_65, sig, msg, msg_len, NULL, 0, sk, NULL);
     coinlattice_sig_verify(COINLATTICE_ML_DSA_65, sig, coinlattice_sig_signature_bytes(COINLATTICE_ML_DSA_65),
                            msg, msg_len, NULL, 0, pk);
+
+Falcon has no context string and no deterministic variant: ``ctx_len`` must be 0 and ``rnd`` must not be ``NULL``,
+otherwise ``COINLATTICE_ERR_INVALID_ARG`` is returned. Signatures are in Falcon's padded format
+(``coinlattice_sig_signature_bytes``, 666 or 1280 bytes); ``coinlattice_sig_verify`` also accepts the compressed
+format, so ``sig_len`` may be shorter.

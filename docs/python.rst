@@ -94,10 +94,18 @@ Signatures
 
     SLH-DSA-SHAKE-256f (:class:`Signature`), security level 5.
 
+.. py:data:: coinlattice.FALCON_512
+
+    Falcon-512 (:class:`Signature`), NIST round 3, security level 1.
+
+.. py:data:: coinlattice.FALCON_1024
+
+    Falcon-1024 (:class:`Signature`), NIST round 3, security level 5.
+
 .. py:data:: coinlattice.SIGNATURES
 
-    Every signature scheme by its standard name, the three ML-DSA and twelve SLH-DSA parameter sets:
-    ``{"ML-DSA-44": ML_DSA_44, ..., "SLH-DSA-SHAKE-256f": SLH_DSA_SHAKE_256F}``.
+    Every signature scheme by its standard name, the three ML-DSA, twelve SLH-DSA and two Falcon parameter sets:
+    ``{"ML-DSA-44": ML_DSA_44, ..., "Falcon-1024": FALCON_1024}``.
 
 .. autofunction:: coinlattice.get_signature
 

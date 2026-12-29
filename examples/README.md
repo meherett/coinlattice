@@ -9,13 +9,14 @@ pip install coinlattice
 
 | Example | What it shows |
 |---|---|
-| [`ml_kem.py`](ml_kem.py) | ML-KEM-768 key pair from a seed, encapsulation and decapsulation of a shared secret |
-| [`ml_dsa.py`](ml_dsa.py) | ML-DSA-65 key pair from a seed, hedged and deterministic signing, verifying |
-| [`slh_dsa.py`](slh_dsa.py) | SLH-DSA-SHA2-128s key pair from a seed, hedged and deterministic signing, verifying |
+| [`kyber.py`](kyber.py) | ML-KEM-768 key pair from a seed, encapsulation and decapsulation of a shared secret |
+| [`dilithium.py`](dilithium.py) | ML-DSA-65 key pair from a seed, hedged and deterministic signing, verifying |
+| [`sphincs.py`](sphincs.py) | SLH-DSA-SHA2-128s key pair from a seed, hedged and deterministic signing, verifying |
+| [`falcon.py`](falcon.py) | Falcon-512 key pair from a seed, signing, verifying the padded and compressed formats |
 | [`context.py`](context.py) | context strings binding a signature to one use |
 | [`algorithms.py`](algorithms.py) | every parameter set with its seed, key, signature and ciphertext sizes |
 
-### ML-KEM
+### Kyber (ML-KEM)
 
 ML-KEM (FIPS 203) lets two sides agree on a shared secret over an insecure
 channel. The receiver makes a key pair from a 64-byte seed (`d || z`) and
@@ -28,7 +29,7 @@ Encapsulation uses fresh randomness, so the ciphertext and the shared secret
 differ on every run.
 
 ```
-python examples/ml_kem.py
+python examples/kyber.py
 ```
 
 <details open>
@@ -43,7 +44,7 @@ Both sides agree: True
 ```
 </details>
 
-### ML-DSA
+### Dilithium (ML-DSA)
 
 ML-DSA (FIPS 204) signs messages. The script makes an ML-DSA-65 key pair from a
 32-byte seed (`xi`) and shows that the same seed gives the same key pair.
@@ -55,7 +56,7 @@ A tampered message does not verify. Finally, the **deterministic** variant
 message.
 
 ```
-python examples/ml_dsa.py
+python examples/dilithium.py
 ```
 
 <details open>
@@ -77,7 +78,7 @@ Deterministic is repeatable: True
 The signature shown differs on every run, because hedged signing uses fresh
 randomness.
 
-### SLH-DSA
+### SPHINCS+ (SLH-DSA)
 
 SLH-DSA (FIPS 205) is a hash-based signature: its security rests only on the
 hash function (SHA-2 or SHAKE), not on lattices. The script makes an
@@ -93,7 +94,7 @@ like the ML-DSA example. The "s" (small) sets give shorter signatures, and the
 > production; see the Security section of the [README](../README.md#security).
 
 ```
-python examples/slh_dsa.py
+python examples/sphincs.py
 ```
 
 <details open>
@@ -114,6 +115,44 @@ Deterministic is repeatable: True
 
 The signature shown differs on every run, because hedged signing uses fresh
 randomness.
+
+### Falcon (FN-DSA)
+
+Falcon (NIST round 3) is a lattice signature with small keys and signatures,
+used by Tron (draft TIP-899, on its Nile testnet) and Algorand. The script makes
+a Falcon-512 key pair from a 48-byte seed and shows that the same seed gives the
+same key pair.
+
+Falcon signing always uses fresh randomness: there is no deterministic variant
+and no context string. Signatures come in the padded format (666 bytes for
+Falcon-512); removing the trailing zero bytes gives the shorter compressed
+format, and both verify.
+
+> This is Falcon as chains use it today, not yet FN-DSA (FIPS 206), which NIST
+> hasn't published.
+
+```
+python examples/falcon.py
+```
+
+<details open>
+  <summary>Output</summary><br/>
+
+```shell
+Algorithm: Falcon-512
+Same seed, same key: True
+Public Key: 0962a91c087cc08a7968d830d4ea17662566f606055a39103741a3569b015529... (897 bytes)
+Secret Key: (1281 bytes)
+Signature: 39258f99a74536239ac9467e69a83659cdd6f6a9df60da585d2e5dee03b7630c... (666 bytes, padded)
+Verify: True
+Verify tampered message: False
+Compressed: (655 bytes)
+Verify compressed: True
+```
+</details>
+
+The signature and its compressed length differ on every run, because signing
+uses fresh randomness.
 
 ### Context Strings
 
@@ -170,6 +209,8 @@ SLH-DSA-SHAKE-192s        72          48          96      16224
 SLH-DSA-SHAKE-192f        72          48          96      35664
 SLH-DSA-SHAKE-256s        96          64         128      29792
 SLH-DSA-SHAKE-256f        96          64         128      49856
+Falcon-512                48         897        1281        666
+Falcon-1024               48        1793        2305       1280
 
 KEM                     Seed  Public Key  Secret Key Ciphertext
 ML-KEM-512                64         800        1632        768

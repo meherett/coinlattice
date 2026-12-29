@@ -16,7 +16,7 @@ give shorter signatures, and the "f" (fast) sets sign faster.
    :widths: 30 15 15 15 20
    :header-rows: 1
 
-   * - Parameter set
+   * - Parameter
      - Security level
      - Public key
      - Secret key
