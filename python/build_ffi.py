@@ -44,6 +44,17 @@ SOURCES = [
     "src/coinlattice_mlkem.c",
     "src/coinlattice_mldsa.c",
     "src/coinlattice_slhdsa.c",
+    "src/coinlattice_falcon.c",
+    "src/falcon/falcon_codec.c",
+    "src/falcon/falcon_common.c",
+    "src/falcon/falcon_falcon.c",
+    "src/falcon/falcon_fft.c",
+    "src/falcon/falcon_fpr.c",
+    "src/falcon/falcon_keygen.c",
+    "src/falcon/falcon_rng.c",
+    "src/falcon/falcon_shake.c",
+    "src/falcon/falcon_sign.c",
+    "src/falcon/falcon_vrfy.c",
     "vendor/slhdsa-c/slh_dsa.c",
     "vendor/slhdsa-c/slh_sha2.c",
     "vendor/slhdsa-c/slh_shake.c",
@@ -59,6 +70,7 @@ INCLUDE_DIRS = [
     "vendor/mlkem-native/mlkem",
     "vendor/mldsa-native/mldsa",
     "vendor/slhdsa-c",
+    "vendor/falcon",
 ]
 
 if sys.platform == "win32" and "GCC" not in sys.version:

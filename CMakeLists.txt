@@ -20,6 +20,17 @@ set(COINLATTICE_SOURCES
   src/coinlattice_mlkem.c
   src/coinlattice_mldsa.c
   src/coinlattice_slhdsa.c
+  src/coinlattice_falcon.c
+  src/falcon/falcon_codec.c
+  src/falcon/falcon_common.c
+  src/falcon/falcon_falcon.c
+  src/falcon/falcon_fft.c
+  src/falcon/falcon_fpr.c
+  src/falcon/falcon_keygen.c
+  src/falcon/falcon_rng.c
+  src/falcon/falcon_shake.c
+  src/falcon/falcon_sign.c
+  src/falcon/falcon_vrfy.c
   ${COINLATTICE_VENDOR}/slhdsa-c/slh_dsa.c
   ${COINLATTICE_VENDOR}/slhdsa-c/slh_sha2.c
   ${COINLATTICE_VENDOR}/slhdsa-c/slh_shake.c
@@ -33,7 +44,8 @@ function(coinlattice_configure target)
     PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
            $<INSTALL_INTERFACE:include>
     PRIVATE src ${COINLATTICE_VENDOR}/mlkem-native/mlkem
-            ${COINLATTICE_VENDOR}/mldsa-native/mldsa ${COINLATTICE_VENDOR}/slhdsa-c)
+            ${COINLATTICE_VENDOR}/mldsa-native/mldsa ${COINLATTICE_VENDOR}/slhdsa-c
+            ${COINLATTICE_VENDOR}/falcon)
   set_target_properties(${target} PROPERTIES OUTPUT_NAME coinlattice)
 endfunction()
 
