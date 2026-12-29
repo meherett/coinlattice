@@ -16,7 +16,7 @@ After you have installed, check the version of the C library:
 
 >>> import coinlattice
 >>> coinlattice.version()
-'0.2.0'
+'0.3.0'
 
 From source
 ===========

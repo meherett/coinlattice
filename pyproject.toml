@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coinlattice"
-version = "0.2.0"
+version = "0.3.0"
 description = "Post-quantum cryptography algorithms for key generation, key encapsulation and signatures, on a C core, deterministic from seeds."
 readme = "README.md"
 requires-python = ">=3.10"

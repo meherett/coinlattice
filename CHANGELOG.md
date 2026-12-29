@@ -1,10 +1,39 @@
 # Changelog
 
+## [v0.3.0](https://github.com/meherett/coinlattice/tree/v0.3.0) (2026-12-30)
+
+[Full Changelog](https://github.com/meherett/coinlattice/compare/v0.2.0...v0.3.0)
+
+Adds SLH-DSA (FIPS 205), the third NIST post-quantum standard and the first hash-based one, and Falcon (NIST round 3), the lattice signature used by Algorand and on Tron's testnet.
+
+**New Additions:**
+
+- Add: SLH-DSA (FIPS 205) signatures with all 12 parameter sets, `SLH-DSA-SHA2-128s` to `SLH-DSA-SHAKE-256f`, from slhdsa-c (PQ Code Package) vendored at `4d41884a`; key pairs are deterministic from a 3n-byte seed (`SK.seed || SK.prf || PK.seed`). [@meherett](https://github.com/meherett)
+- Add: Falcon (NIST round 3) signatures with `Falcon-512` and `Falcon-1024`, from algorand/falcon (Thomas Pornin's reference implementation) vendored at `19f18579`, built with integer floating point emulation so key pairs from a 48-byte seed are the same on every platform. [@meherett](https://github.com/meherett)
+- Add: Falcon signs in the padded format (666 or 1280 bytes) and verifies the compressed, padded and constant-time formats; it has no context string and no deterministic variant. [@meherett](https://github.com/meherett)
+- Add: NIST ACVP tests for SLH-DSA key generation, signing and verification, and Falcon known-answer tests with all 200 key pairs of the official round 3 files. [@meherett](https://github.com/meherett)
+- Add: SLH-DSA and Falcon documentation pages, and the `sphincs.py` and `falcon.py` examples. [@meherett](https://github.com/meherett)
+
+**Enhancements:**
+
+- Change: the examples are named after the algorithms' original names: `kyber.py`, `dilithium.py`, `sphincs.py` and `falcon.py` (were `ml_kem.py`, `ml_dsa.py` and `slh_dsa.py`). [@meherett](https://github.com/meherett)
+- Update: `COINLATTICE_SIG_MAX_RANDOM_BYTES` from 32 into 48, the size of Falcon's signing randomness. [@meherett](https://github.com/meherett)
+- Update: the algorithm and size tables list each parameter as its own tag, under a "Parameters" column. [@meherett](https://github.com/meherett)
+- Update: the README and docs Quick Usage shows encapsulation and signing with all four algorithms, with the full output. [@meherett](https://github.com/meherett)
+- Update: the README and docs add a Development section, and give each test and CMake command its own step. [@meherett](https://github.com/meherett)
+- Update: the README gets a downloads badge, and the package description and keywords cover Falcon. [@meherett](https://github.com/meherett)
+- Drop: the "How it is built" section from the README; it stays in the docs. [@meherett](https://github.com/meherett)
+
+**Fix Bugs:**
+
+- Fix: `COINLATTICE_VERSION_MINOR` in `coinlattice.h` now matches the version (it still said 1 in v0.2.0). [@meherett](https://github.com/meherett)
+- Fix: the v0.2.0 notes said v0.1.0 was not published to PyPI; it was. [@meherett](https://github.com/meherett)
+
 ## [v0.2.0](https://github.com/meherett/coinlattice/tree/v0.2.0) (2026-12-28)
 
 [Full Changelog](https://github.com/meherett/coinlattice/compare/v0.1.0...v0.2.0)
 
-Adds ML-KEM (FIPS 203), the second NIST post-quantum algorithm: key encapsulation next to ML-DSA signatures. v0.1.0 was tagged but not published to PyPI; this release includes all of its changes.
+Adds ML-KEM (FIPS 203), the second NIST post-quantum algorithm: key encapsulation next to ML-DSA signatures.
 
 **New Additions:**
 

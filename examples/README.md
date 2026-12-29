@@ -191,7 +191,7 @@ python examples/algorithms.py
   <summary>Output</summary><br/>
 
 ```shell
-coinlattice 0.2.0
+coinlattice 0.3.0
 
 Signature               Seed  Public Key  Secret Key  Signature
 ML-DSA-44                 32        1312        2560       2420

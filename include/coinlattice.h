@@ -39,9 +39,9 @@ extern "C" {
 #endif
 
 #define COINLATTICE_VERSION_MAJOR 0
-#define COINLATTICE_VERSION_MINOR 1
+#define COINLATTICE_VERSION_MINOR 3
 #define COINLATTICE_VERSION_PATCH 0
-#define COINLATTICE_VERSION "0.2.0"
+#define COINLATTICE_VERSION "0.3.0"
 
 /* Return codes */
 #define COINLATTICE_OK 0
@@ -94,7 +94,7 @@ typedef enum {
 #define COINLATTICE_SIG_MAX_SEED_BYTES 96
 #define COINLATTICE_SIG_MAX_RANDOM_BYTES 48
 
-/* Library version string, e.g. "0.2.0". */
+/* Library version string, e.g. "0.3.0". */
 COINLATTICE_API const char *coinlattice_version(void);
 
 /* ---------------------------------------------------------------- KEM --- */
