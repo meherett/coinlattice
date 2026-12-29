@@ -5,6 +5,7 @@ A thin Python layer over the coinlattice C library, covering
 * ML-KEM  (FIPS 203): ML-KEM-512, ML-KEM-768, ML-KEM-1024
 * ML-DSA  (FIPS 204): ML-DSA-44, ML-DSA-65, ML-DSA-87
 * SLH-DSA (FIPS 205): all 12 parameter sets
+* Falcon  (round 3):  Falcon-512, Falcon-1024
 
 Key generation is deterministic when a seed is given, so the same seed
 always produces the same key pair::
@@ -17,6 +18,8 @@ always produces the same key pair::
 """
 
 from ._api import (
+    FALCON_512,
+    FALCON_1024,
     KEMS,
     ML_DSA_44,
     ML_DSA_65,
@@ -76,4 +79,6 @@ __all__ = [
     "SLH_DSA_SHAKE_192F",
     "SLH_DSA_SHAKE_256S",
     "SLH_DSA_SHAKE_256F",
+    "FALCON_512",
+    "FALCON_1024",
 ]

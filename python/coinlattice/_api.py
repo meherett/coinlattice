@@ -107,7 +107,7 @@ class KEM:
 
 
 class Signature:
-    """A signature scheme (one ML-DSA or SLH-DSA parameter set)."""
+    """A signature scheme (one ML-DSA, SLH-DSA or Falcon parameter set)."""
 
     def __init__(self, alg: int):
         name = lib.coinlattice_sig_name(alg)
@@ -120,6 +120,8 @@ class Signature:
         self.signature_bytes = lib.coinlattice_sig_signature_bytes(alg)
         self.seed_bytes = lib.coinlattice_sig_seed_bytes(alg)
         self.random_bytes = lib.coinlattice_sig_random_bytes(alg)
+        # Falcon has no context string and no deterministic signing.
+        self._falcon = self.name.startswith("Falcon")
 
     def __repr__(self) -> str:
         return "<coinlattice.Signature %s>" % self.name
@@ -128,7 +130,8 @@ class Signature:
         """Generate a key pair.
 
         ``seed`` is ``xi`` (32 bytes) for ML-DSA, and
-        ``SK.seed || SK.prf || PK.seed`` (``seed_bytes`` long) for SLH-DSA.
+        ``SK.seed || SK.prf || PK.seed`` (``seed_bytes`` long) for SLH-DSA,
+        and 48 bytes for Falcon.
         The same seed always gives the same key pair. Without a seed, one is
         drawn from the operating system's secure random source.
         """
@@ -152,12 +155,20 @@ class Signature:
         By default the hedged variant is used, with fresh randomness for every
         signature. ``deterministic=True`` selects the deterministic variant.
         ``rnd`` fixes the signing randomness and exists for test vectors.
+
+        Falcon has no context string and no deterministic variant. Its
+        signatures are in the padded format (``signature_bytes`` long);
+        removing the trailing zero bytes gives the compressed format.
         """
         secret_key = _bytes(secret_key, "secret_key", self.secret_key_bytes)
         message = _bytes(message, "message")
         context = _bytes(context, "context")
         if len(context) > MAX_CONTEXT_BYTES:
             raise ValueError("context must be at most %d bytes" % MAX_CONTEXT_BYTES)
+        if self._falcon and context:
+            raise ValueError("%s has no context string" % self.name)
+        if self._falcon and deterministic:
+            raise ValueError("%s has no deterministic signing" % self.name)
         if deterministic:
             if rnd is not None:
                 raise ValueError("rnd cannot be combined with deterministic=True")
@@ -173,11 +184,16 @@ class Signature:
         return bytes(ffi.buffer(sig))
 
     def verify(self, public_key: bytes, message: bytes, signature: bytes, context: bytes = b"") -> bool:
-        """Return True if ``signature`` is valid for ``message`` and ``context``."""
+        """Return True if ``signature`` is valid for ``message`` and ``context``.
+
+        Falcon also accepts signatures in the compressed format.
+        """
         public_key = _bytes(public_key, "public_key", self.public_key_bytes)
         message = _bytes(message, "message")
         signature = _bytes(signature, "signature")
         context = _bytes(context, "context")
+        if self._falcon and context:
+            raise ValueError("%s has no context string" % self.name)
         code = lib.coinlattice_sig_verify(
             self._alg, signature, len(signature), message, len(message), context, len(context), public_key
         )
@@ -207,6 +223,8 @@ SLH_DSA_SHAKE_192S = Signature(22)
 SLH_DSA_SHAKE_192F = Signature(23)
 SLH_DSA_SHAKE_256S = Signature(24)
 SLH_DSA_SHAKE_256F = Signature(25)
+FALCON_512 = Signature(30)
+FALCON_1024 = Signature(31)
 
 KEMS: Dict[str, KEM] = {k.name: k for k in (ML_KEM_512, ML_KEM_768, ML_KEM_1024)}
 
@@ -228,6 +246,8 @@ SIGNATURES: Dict[str, Signature] = {
         SLH_DSA_SHAKE_192F,
         SLH_DSA_SHAKE_256S,
         SLH_DSA_SHAKE_256F,
+        FALCON_512,
+        FALCON_1024,
     )
 }
 
